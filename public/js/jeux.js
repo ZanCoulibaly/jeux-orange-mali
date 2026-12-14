@@ -23,7 +23,8 @@ function go(v){
 
 function renderWho(){
   $('#who').innerHTML = ME
-    ? `<b>${esc(ME.nom)}</b><span class="wnum">+223 ${esc(ME.numero)} · </span><button onclick="logout()">changer</button>`
+    ? `<span class="uico" title="${esc(ME.nom)}" aria-label="${esc(ME.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="currentColor"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z" fill="currentColor"/></svg></span>`
+      + `<span class="wnum">${esc(ME.numero.replace(/(\d{2})(?=\d)/g, '$1 '))}</span><button onclick="logout()">Déconnexion</button>`
     : '';
 }
 function logout(){ localStorage.removeItem('om_me'); ME = null; PLAYED = {}; renderWho(); go('home'); }

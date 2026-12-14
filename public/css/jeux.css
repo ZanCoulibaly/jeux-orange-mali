@@ -21,9 +21,11 @@ header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:
 header h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
 header h1 em{font-style:normal;color:var(--orange)}
 .spacer{flex:1}
-.who{font-size:13px;color:var(--g5);text-align:right;line-height:1.3;min-width:0}
-.who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
-.who b{color:#fff;display:block;font-size:14px}
+.who{font-size:13px;color:var(--g5);line-height:1.25;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.who:empty{display:none}
+.who .uico{width:26px;height:26px;border-radius:50%;background:var(--orange);color:#000;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.who .uico svg{width:21px;height:21px;display:block}
+.who .wnum{color:#fff;font-weight:700;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .who button{background:none;color:var(--orange);font-size:12px;text-decoration:underline;padding:0}
 nav{display:flex;flex-shrink:0}
 nav button{background:none;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-bottom:3px solid transparent}
@@ -156,8 +158,7 @@ footer small{font-size:12px;font-weight:700;letter-spacing:.2px;align-self:flex-
   header h1{display:none}
   .logo{width:42px;height:42px}
   nav button{padding:8px 8px;font-size:13px}
-  .who{font-size:12px}.who b{font-size:13px;max-width:110px}
-  .who .wnum{display:none}
+  .who .wnum{font-size:12px}
   main{padding:20px 14px 36px}
   .hero,.games,.pwrap{grid-template-columns:minmax(0,1fr)}
   .hero{gap:20px;margin-bottom:28px}
@@ -188,6 +189,6 @@ footer small{font-size:12px;font-weight:700;letter-spacing:.2px;align-self:flex-
 }
 @media (max-width:360px){
   nav button{font-size:12px;padding:8px 5px}
-  .who b{max-width:80px}
+  .who button{font-size:11px}
   .mgrid{gap:6px}
 }
