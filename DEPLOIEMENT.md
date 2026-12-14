@@ -23,7 +23,9 @@ La sécurité anti-fraude est assurée par les **règles Firestore** (`firestore
 Dans le dossier « Jeux Orange », une seule fois :
 ```
 firebase login
+npm install
 ```
+(`npm install` installe l'outil qui compresse le code et donne des noms illisibles aux fichiers publiés.)
 Puis à chaque mise en ligne :
 ```
 firebase deploy --only hosting,firestore:rules
