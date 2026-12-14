@@ -38,6 +38,9 @@ th.s{cursor:pointer;user-select:none}th.s:hover{color:#fff}
 th.s.on{color:var(--orange)}
 th.s i{font-style:normal;margin-left:4px}
 .tw{overflow-x:auto}
+td.c-num,td.c-date{white-space:nowrap}
+td.c-pts small{display:none}
+td[data-l]::before{display:none}
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--g4);padding:10px;border-bottom:2px solid var(--g2);white-space:nowrap}
 td{padding:12px 10px;border-bottom:1px solid var(--g2);vertical-align:middle}
@@ -49,10 +52,44 @@ tr.r1 .rk{background:var(--orange);color:#000}tr.r2 .rk{background:#fff;color:#0
 .tag.ok{background:rgba(50,200,50,.15);color:var(--ok)}.tag.ko{background:var(--g2);color:var(--g4)}
 .muted{color:var(--g4);font-size:12px}
 .empty{text-align:center;color:var(--g4);padding:48px 0}
-@media (max-width:700px){
-  header{padding:10px 14px}header h1{font-size:15px}
-  main{padding:20px 14px}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .top h2{font-size:26px}
+@media (max-width:900px){
+  /* en-tête : titre court, e-mail masqué, déconnexion toujours visible */
+  header{padding:10px 14px;gap:10px}
+  .logo{width:40px;height:40px}
+  header h1{font-size:14px;line-height:1.2;min-width:0}
+  header h1 em{display:block}
+  .who{display:none}
+  .lnk{white-space:nowrap}
+  main{padding:20px 14px 36px}
+  .login{margin:24px auto;padding:24px 18px}
+  /* titre puis deux boutons côte à côte */
+  .top{gap:10px;margin-bottom:16px}
+  .top h2{font-size:26px;width:100%}
+  .top .spacer{display:none}
+  .top .btn{flex:1;justify-content:center;padding:12px 10px;font-size:14px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+  .kpi{padding:10px 12px}.kpi b{font-size:22px}.kpi small{font-size:11px}
   .tabs button{flex:1;font-size:14px;padding:12px 8px}
+  .tools{flex-direction:column;align-items:stretch;gap:8px}
+  .search,select{width:100%;max-width:none}
+  /* tableau -> une carte par joueur */
+  .tw{overflow:visible}
+  table{min-width:0;font-size:14px}
+  thead{display:none}
+  table,tbody{display:block}
+  tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:center;
+     background:var(--g1);border-left:4px solid var(--g2);padding:12px 14px;margin-bottom:10px}
+  tr.r1{border-left-color:var(--orange)}tr.r2{border-left-color:#fff}tr.r3{border-left-color:var(--g4)}
+  td{padding:0;border:0;min-width:0}
+  td.c-rk{grid-column:1;grid-row:1/span 3;align-self:start}
+  td.c-nom{grid-column:2;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  td.c-pts{grid-column:3;grid-row:1;font-size:18px}
+  td.c-pts small{display:inline;font-size:11px;color:var(--g4);font-weight:400}
+  td.c-num{grid-column:2;grid-row:2;color:var(--g5);font-size:13px}
+  td.c-res{grid-column:3;grid-row:2;text-align:right}
+  td.c-adr{grid-column:2/4;grid-row:3;color:var(--g4);font-size:13px}
+  td.c-chr{grid-column:2;grid-row:4;text-align:left;font-size:13px}
+  td.c-cps{grid-column:3;grid-row:4;text-align:right;font-size:13px}
+  td.c-date{grid-column:2/4;grid-row:5;font-size:12px}
+  td[data-l]::before{display:inline;content:attr(data-l) " ";color:var(--g4);font-size:12px}
 }

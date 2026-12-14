@@ -102,15 +102,15 @@ window.render = () => {
   const fmt = n => n.replace(/(\d{2})(?=\d)/g, '$1 ');
   $('#body').innerHTML = `<table><thead><tr><th>Rang</th><th>Nom et prénom</th><th>Numéro</th><th>Adresse</th><th>Résultat</th>${th('Chrono', 'temps', 'num')}<th class="num">Coups</th>${th('Points', 'score', 'num')}${th('Date et heure', 'date')}</tr></thead><tbody>${
     rows.map(r => `<tr class="r${r.rang}">
-      <td><span class="rk">${r.rang}</span></td>
-      <td><b>${esc(r.nom)}</b></td>
-      <td style="white-space:nowrap">+223 ${esc(fmt(r.numero))}</td>
-      <td>${esc(r.adresse)}</td>
-      <td>${r.gagne ? '<span class="tag ok">Gagné</span>' : `<span class="tag ko">${r.abandoned ? 'Abandon' : 'Temps écoulé'}</span>`}</td>
-      <td class="num">${r.temps.toLocaleString('fr-FR', { minimumFractionDigits: 1 })} s</td>
-      <td class="num">${r.coups}</td>
-      <td class="num pts">${r.score}</td>
-      <td class="muted" style="white-space:nowrap">${fmtDate(r.date)}</td></tr>`).join('')
+      <td class="c-rk"><span class="rk">${r.rang}</span></td>
+      <td class="c-nom"><b>${esc(r.nom)}</b></td>
+      <td class="c-num">+223 ${esc(fmt(r.numero))}</td>
+      <td class="c-adr">${esc(r.adresse)}</td>
+      <td class="c-res">${r.gagne ? '<span class="tag ok">Gagné</span>' : `<span class="tag ko">${r.abandoned ? 'Abandon' : 'Temps écoulé'}</span>`}</td>
+      <td class="num c-chr" data-l="Chrono">${r.temps.toLocaleString('fr-FR', { minimumFractionDigits: 1 })} s</td>
+      <td class="num c-cps" data-l="Coups">${r.coups}</td>
+      <td class="num pts c-pts">${r.score}<small> pts</small></td>
+      <td class="muted c-date" data-l="Le">${fmtDate(r.date)}</td></tr>`).join('')
   }</tbody></table>`;
 };
 
