@@ -48,7 +48,12 @@ function listImages(dir) {
     return fs.readdirSync(dir).filter(f => /\.(png|jpe?g|webp|gif)$/i.test(f)).sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
   } catch { return []; }
 }
-function maskNumber(n) { return n.slice(0, 2) + ' ** ** ' + n.slice(6); }
+// Accès admin : clé dans l'en-tête X-Admin-Key (page /admin) ou ?key= (export direct)
+function isAdmin(req, url) {
+  const k = String(req.headers['x-admin-key'] || url.searchParams.get('key') || '');
+  const a = Buffer.from(k), b = Buffer.from(ADMIN_KEY);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 // ---------- Points ----------
 function computeScore(game, won, elapsed, moves) {
@@ -83,8 +88,8 @@ function leaderboard(game) {
     .map((p, i) => {
       const pl = db.players[p.numero] || {};
       return {
-        rang: i + 1, nom: pl.nom || '?', numero: maskNumber(p.numero),
-        score: p.score, gagne: p.won, temps: p.elapsed, coups: p.moves,
+        rang: i + 1, nom: pl.nom || '?', numero: p.numero, adresse: pl.adresse || '',
+        score: p.score, gagne: p.won, temps: p.elapsed, coups: p.moves, date: p.finishedAt,
       };
     });
 }
@@ -187,19 +192,18 @@ const server = http.createServer(async (req, res) => {
       play.won = won;
       play.score = computeScore(play.game, won, play.elapsed, moves);
       saveDb();
-      const board = leaderboard(play.game);
-      const rank = board.findIndex(r => r.numero === maskNumber(play.numero) && r.score === play.score) + 1;
-      return send(res, 200, { won, score: play.score, elapsed: play.elapsed, rank, total: board.length });
+      return send(res, 200, { won, score: play.score, elapsed: play.elapsed });
     }
 
     if (p === '/api/leaderboard' && req.method === 'GET') {
+      if (!isAdmin(req, url)) return send(res, 403, { error: 'Clé administrateur incorrecte.' });
       const game = url.searchParams.get('game');
       if (!GAMES[game]) return send(res, 400, { error: 'Jeu inconnu' });
-      return send(res, 200, { game, rows: leaderboard(game) });
+      return send(res, 200, { game, rows: leaderboard(game), inscrits: Object.keys(db.players).length });
     }
 
     if (p === '/api/export' && req.method === 'GET') {
-      if (url.searchParams.get('key') !== ADMIN_KEY) return send(res, 403, { error: 'Accès refusé' });
+      if (!isAdmin(req, url)) return send(res, 403, { error: 'Accès refusé' });
       const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
       const lines = [['Jeu', 'Rang', 'Nom et prénom', 'Numéro', 'Adresse', 'Points', 'Gagné', 'Temps (s)', 'Coups', 'Date'].map(esc).join(';')];
       for (const game of Object.keys(GAMES)) {
@@ -216,6 +220,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     // ----- Pages de jeu séparées (liens à partager sur Facebook) -----
+    if (p === '/admin' || p === '/admin/') return serveFile(res, path.join(ROOT, 'public', 'admin.html'));
+    if (p === '/admin.html') return send(res, 404, {});
     const slugGame = Object.keys(PAGES).find(g => PAGES[g].slug === p.replace(/\/$/, ''));
     if (p === '/' || p === '/index.html' || slugGame) return servePage(req, res, slugGame || null);
 

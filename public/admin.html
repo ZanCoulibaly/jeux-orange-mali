@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administration – Jeux Orange Mali</title>
+<link rel="icon" href="/logo.jpg">
+<style>
+  :root{--orange:#FF7900;--g1:#1e1e1e;--g2:#333;--g3:#595959;--g4:#8f8f8f;--g5:#ddd;--err:#CD3C14;--ok:#32C832;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font);background:#000;color:#fff;min-height:100vh;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit;cursor:pointer;border:0}
+  header{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--g2)}
+  .logo{width:46px;height:46px;overflow:hidden;position:relative;flex-shrink:0}
+  .logo img{position:absolute;width:182%;height:182%;left:-41%;top:-41%}
+  header h1{font-size:18px}header h1 em{font-style:normal;color:var(--orange)}
+  .spacer{flex:1}
+  .lnk{background:none;color:var(--orange);text-decoration:underline;font-size:13px}
+  main{max-width:1200px;margin:0 auto;padding:28px 24px 48px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#000;font-weight:700;font-size:15px;padding:12px 22px;text-decoration:none}
+  .btn:hover{background:#fff}
+  .btn.ghost{background:transparent;color:#fff;border:2px solid var(--g3)}.btn.ghost:hover{border-color:#fff}
+  .login{max-width:420px;margin:60px auto;background:var(--g1);padding:32px;border-top:6px solid var(--orange)}
+  .login h2{font-size:26px}.login p{color:var(--g5);font-size:14px;margin:8px 0 18px;line-height:1.5}
+  input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--g3);background:#000;color:#fff;outline:none}
+  input:focus{border-color:var(--orange)}
+  .login .btn{width:100%;justify-content:center;margin-top:16px}
+  .error{background:var(--err);padding:10px 14px;margin-top:14px;font-weight:700;font-size:14px;display:none}
+  .top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+  .top h2{font-size:34px;letter-spacing:-1px}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+  .kpi{background:var(--g1);padding:14px 16px;border-left:4px solid var(--orange)}
+  .kpi small{display:block;font-size:12px;color:var(--g4);text-transform:uppercase;letter-spacing:.5px}
+  .kpi b{font-size:28px;font-variant-numeric:tabular-nums}
+  .tabs{display:flex;border-bottom:1px solid var(--g2);margin-bottom:8px}
+  .tabs button{background:none;color:var(--g4);font-weight:700;font-size:16px;padding:12px 20px;border-bottom:4px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:#fff;border-color:var(--orange)}
+  .search{max-width:320px;margin:14px 0}
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--g4);padding:10px;border-bottom:2px solid var(--g2);white-space:nowrap}
+  td{padding:12px 10px;border-bottom:1px solid var(--g2);vertical-align:middle}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.pts{font-weight:700;color:var(--orange);font-size:16px}
+  .rk{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;font-weight:700;background:var(--g2)}
+  tr.r1 .rk{background:var(--orange);color:#000}tr.r2 .rk{background:#fff;color:#000}tr.r3 .rk{background:var(--g4);color:#000}
+  .tag{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap}
+  .tag.ok{background:rgba(50,200,50,.15);color:var(--ok)}.tag.ko{background:var(--g2);color:var(--g4)}
+  .muted{color:var(--g4);font-size:12px}
+  .empty{text-align:center;color:var(--g4);padding:48px 0}
+  @media (max-width:700px){
+    header{padding:10px 14px}header h1{font-size:15px}
+    main{padding:20px 14px}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .top h2{font-size:26px}
+    .tabs button{flex:1;font-size:14px;padding:12px 8px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><img src="/logo.jpg" alt="Orange Mali"></div>
+  <h1>Administration <em>Jeux Orange Mali</em></h1>
+  <div class="spacer"></div>
+  <button class="lnk" id="logout" style="display:none" onclick="logout()">Se déconnecter</button>
+</header>
+<main>
+  <form class="login" id="login">
+    <h2>Accès administrateur</h2>
+    <p>Le classement des joueurs est réservé aux administrateurs. Saisissez la clé d'administration.</p>
+    <input id="key" type="password" autocomplete="current-password" placeholder="Clé administrateur" required>
+    <div class="error" id="err"></div>
+    <button class="btn" type="submit">Accéder au classement</button>
+  </form>
+
+  <section id="dash" style="display:none">
+    <div class="top">
+      <h2>Classement</h2>
+      <div class="spacer"></div>
+      <button class="btn ghost" onclick="load()">Actualiser</button>
+      <button class="btn" onclick="exportCsv()">Exporter (Excel / CSV)</button>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>Inscrits</small><b id="k-ins">–</b></div>
+      <div class="kpi"><small>Parties jouées</small><b id="k-par">–</b></div>
+      <div class="kpi"><small>Gagnées à temps</small><b id="k-win">–</b></div>
+      <div class="kpi"><small>Meilleur score</small><b id="k-top">–</b></div>
+    </div>
+    <div class="tabs">
+      <button data-g="memory" class="on" onclick="setGame('memory')">Memory Cards</button>
+      <button data-g="puzzle" onclick="setGame('puzzle')">Puzzle Image</button>
+    </div>
+    <input class="search" id="q" placeholder="Rechercher un nom ou un numéro…" oninput="render()">
+    <div class="tw" id="body"></div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let KEY = sessionStorage.getItem('om_admin') || '', GAME = 'memory', DATA = null;
+
+async function call(url){
+  const r = await fetch(url, { headers: { 'X-Admin-Key': KEY } });
+  if (r.status === 403) throw Object.assign(new Error('Clé administrateur incorrecte.'), { auth: true });
+  if (!r.ok) throw new Error('Erreur serveur');
+  return r;
+}
+
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault(); KEY = $('#key').value.trim(); $('#err').style.display = 'none';
+  try { await load(); sessionStorage.setItem('om_admin', KEY); }
+  catch (ex) { $('#err').textContent = ex.message; $('#err').style.display = 'block'; }
+});
+function logout(){ sessionStorage.removeItem('om_admin'); KEY = ''; location.reload(); }
+function setGame(g){ GAME = g; document.querySelectorAll('[data-g]').forEach(b => b.classList.toggle('on', b.dataset.g === g)); load(); }
+
+async function load(){
+  const r = await (await call('/api/leaderboard?game=' + GAME)).json();
+  DATA = r;
+  $('#login').style.display = 'none'; $('#dash').style.display = ''; $('#logout').style.display = '';
+  $('#k-ins').textContent = r.inscrits;
+  $('#k-par').textContent = r.rows.length;
+  $('#k-win').textContent = r.rows.filter(x => x.gagne).length;
+  $('#k-top').textContent = r.rows[0] ? r.rows[0].score : '–';
+  render();
+}
+
+function render(){
+  if (!DATA) return;
+  const q = $('#q').value.trim().toLowerCase().replace(/\s/g, '');
+  const rows = DATA.rows.filter(r => !q || r.nom.toLowerCase().replace(/\s/g, '').includes(q) || r.numero.includes(q));
+  if (!rows.length) { $('#body').innerHTML = `<div class="empty">${DATA.rows.length ? 'Aucun résultat.' : 'Aucune partie jouée pour le moment.'}</div>`; return; }
+  const fmt = n => n.replace(/(\d{2})(?=\d)/g, '$1 ');
+  $('#body').innerHTML = `<table><thead><tr><th>Rang</th><th>Nom et prénom</th><th>Numéro</th><th>Adresse</th><th>Résultat</th><th class="num">Temps</th><th class="num">Coups</th><th class="num">Points</th><th>Date</th></tr></thead><tbody>${
+    rows.map(r => `<tr class="r${r.rang}">
+      <td><span class="rk">${r.rang}</span></td>
+      <td><b>${esc(r.nom)}</b></td>
+      <td style="white-space:nowrap">+223 ${esc(fmt(r.numero))}</td>
+      <td>${esc(r.adresse)}</td>
+      <td>${r.gagne ? '<span class="tag ok">Gagné</span>' : '<span class="tag ko">Temps écoulé</span>'}</td>
+      <td class="num">${r.temps ?? '–'} s</td>
+      <td class="num">${r.coups}</td>
+      <td class="num pts">${r.score}</td>
+      <td class="muted" style="white-space:nowrap">${r.date ? new Date(r.date).toLocaleString('fr-FR', { dateStyle:'short', timeStyle:'short' }) : ''}</td></tr>`).join('')
+  }</tbody></table>`;
+}
+
+async function exportCsv(){
+  const blob = await (await call('/api/export')).blob();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'classement-jeux-orange-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+if (KEY) load().catch(() => { sessionStorage.removeItem('om_admin'); KEY = ''; });
+</script>
+</body>
+</html>

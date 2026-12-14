@@ -140,23 +140,6 @@
   .mbox p{color:var(--g5);line-height:1.5;font-size:15px}
   .mbox .acts{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;justify-content:center}
 
-  /* ---------- Leaderboard ---------- */
-  .tabs{display:flex;gap:0;margin:20px 0;border-bottom:1px solid var(--g2)}
-  .tabs button{background:none;color:var(--g4);font-weight:700;font-size:16px;padding:12px 20px;border-bottom:4px solid transparent;margin-bottom:-1px}
-  .tabs button.on{color:#fff;border-color:var(--orange)}
-  table{width:100%;border-collapse:collapse;font-size:15px}
-  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--g4);padding:10px 12px;border-bottom:2px solid var(--g2)}
-  td{padding:14px 12px;border-bottom:1px solid var(--g2)}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  td.pts{font-weight:700;color:var(--orange);font-size:17px}
-  tr.me td{background:rgba(255,121,0,.12)}
-  .rk{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;font-weight:700;background:var(--g2)}
-  tr:nth-child(1) .rk{background:var(--orange);color:#000}
-  tr:nth-child(2) .rk{background:#fff;color:#000}
-  tr:nth-child(3) .rk{background:var(--g4);color:#000}
-  .lost{color:var(--g4);font-size:12px}
-  .empty{text-align:center;color:var(--g4);padding:48px 0}
-
   footer{border-top:1px solid var(--g2);padding:16px 24px;font-size:12px;color:var(--g4);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
   footer b{color:var(--orange)}
 
@@ -192,9 +175,6 @@
     .mbox{padding:28px 20px}
     .mbox .pts{font-size:52px}
     .mbox .acts{flex-direction:column}.mbox .acts .btn{width:100%}
-    .tabs button{flex:1;font-size:14px;padding:12px 8px}
-    td,th{padding:10px 6px}.hide-m{display:none}
-    td.pts{font-size:15px}
     footer{padding:14px;justify-content:center;text-align:center}
   }
   @media (max-width:360px){
@@ -212,7 +192,6 @@
   <div class="spacer"></div>
   <nav>
     <button data-nav="home" onclick="go('home')">Jeux</button>
-    <button data-nav="board" onclick="go('board')">Classement</button>
   </nav>
   <div class="who" id="who"></div>
 </header>
@@ -222,7 +201,7 @@
   <section class="view" id="v-home">
     <div class="hero">
       <div>
-        <h2>Jouez, battez le chrono et <em>grimpez au classement.</em></h2>
+        <h2>Jouez, battez le chrono et <em>gagnez un maximum de points.</em></h2>
         <p><span id="heroIntro">Deux défis Orange Mali vous attendent.</span> Inscrivez-vous avec votre numéro Orange, terminez le jeu avant la fin du temps et gagnez un maximum de points.</p>
       </div>
       <div class="rules">
@@ -287,16 +266,6 @@
     </div>
   </section>
 
-  <!-- CLASSEMENT -->
-  <section class="view" id="v-board">
-    <h2 style="font-size:36px;letter-spacing:-1px">Classement</h2>
-    <p style="color:var(--g4);margin-top:6px">Les joueurs sont classés par points. À égalité, le plus rapide passe devant.</p>
-    <div class="tabs" id="tabs">
-      <button data-tab="memory" class="on" onclick="loadBoard('memory')">Memory Cards</button>
-      <button data-tab="puzzle" onclick="loadBoard('puzzle')">Puzzle Image</button>
-    </div>
-    <div id="boardBody"></div>
-  </section>
 </main>
 
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
@@ -315,7 +284,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const SINGLE = window.SINGLE || null;   // 'memory' ou 'puzzle' quand on arrive par le lien d'un jeu
-let CFG = null, ME = null, PLAYED = {}, pendingGame = null, currentBoard = SINGLE || 'memory';
+let CFG = null, ME = null, PLAYED = {}, pendingGame = null;
 const G = { game:null, token:null, timer:null, left:0, moves:0, over:false };
 
 // ---------- Navigation ----------
@@ -325,7 +294,6 @@ function go(v){
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === v));
   if (v === 'home') renderHome();
-  if (v === 'board') loadBoard(currentBoard);
   scrollTo(0, 0);
 }
 
@@ -406,15 +374,14 @@ async function endGame(won){
   PLAYED[G.game] = { finished:true, score:r.score, won:r.won };
   const gameName = G.game; G.token = null;
   $('#mbox').innerHTML = r.won
-    ? `<h2>Bravo ${esc(ME.nom.split(' ')[0])} !</h2><div class="pts">${r.score}</div><p>points gagnés en ${r.elapsed} s et ${G.moves} coups.<br>Vous êtes <b style="color:#fff">${r.rank}<sup>${r.rank === 1 ? 'er' : 'e'}</sup></b> sur ${r.total} joueur${r.total > 1 ? 's' : ''}.</p>`
+    ? `<h2>Bravo ${esc(ME.nom.split(' ')[0])} !</h2><div class="pts">${r.score}</div><p>points gagnés en ${r.elapsed} s et ${G.moves} coups.<br>Votre score est enregistré. Les gagnants seront contactés par Orange Mali.</p>`
     : `<h2>Temps écoulé</h2><div class="pts" style="color:var(--g4)">0</div><p>${r.error ? esc(r.error) : 'Le chrono s’est terminé avant la fin du jeu. Merci pour votre participation !'}</p>`;
   const shareUrl = window.SHARE_URL || (window.LINKS ? location.origin + LINKS[gameName] : location.href);
-  $('#mbox').innerHTML += `<div class="acts"><button class="btn" onclick="closeModal('board','${gameName}')">Voir le classement</button>
-    <a class="btn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}">Partager sur Facebook</a>
+  $('#mbox').innerHTML += `<div class="acts"><a class="btn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}">Partager sur Facebook</a>
     <button class="btn ghost" onclick="closeModal('home')">Accueil</button></div>`;
   setTimeout(() => $('#modal').classList.add('on'), won ? 500 : 100);
 }
-function closeModal(v, tab){ $('#modal').classList.remove('on'); if (tab) currentBoard = tab; go(v); }
+function closeModal(v){ $('#modal').classList.remove('on'); go(v); }
 
 // ---------- Memory ----------
 function initMemory(){
@@ -489,26 +456,6 @@ function initPuzzle(){
   count(); render();
 }
 
-// ---------- Classement ----------
-async function loadBoard(game){
-  currentBoard = game;
-  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === game));
-  const body = $('#boardBody'); body.innerHTML = '<div class="empty">Chargement…</div>';
-  try {
-    const { rows } = await api('/api/leaderboard?game=' + game);
-    if (!rows.length) { body.innerHTML = '<div class="empty">Aucun joueur pour le moment. Soyez le premier !</div>'; return; }
-    const mine = ME ? ME.numero.slice(0, 2) + ' ** ** ' + ME.numero.slice(6) : null;
-    body.innerHTML = `<table><thead><tr><th>Rang</th><th>Joueur</th><th class="hide-m">Numéro</th><th class="num hide-m">Temps</th><th class="num hide-m">Coups</th><th class="num">Points</th></tr></thead><tbody>${
-      rows.map(r => `<tr class="${mine && r.numero === mine && r.nom === ME.nom ? 'me' : ''}">
-        <td><span class="rk">${r.rang}</span></td>
-        <td><b>${esc(r.nom)}</b>${r.gagne ? '' : ' <span class="lost">temps écoulé</span>'}</td>
-        <td class="hide-m">${esc(r.numero)}</td>
-        <td class="num hide-m">${r.temps ?? '-'} s</td>
-        <td class="num hide-m">${r.coups}</td>
-        <td class="num pts">${r.score}</td></tr>`).join('')}</tbody></table>`;
-  } catch (ex) { body.innerHTML = `<div class="empty">${esc(ex.message)}</div>`; }
-}
-
 // ---------- Démarrage ----------
 window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -522,7 +469,6 @@ window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preve
     const other = SINGLE === 'memory' ? 'puzzle' : 'memory';
     $('#card-' + other).remove();
     $('#games').classList.add('single');
-    $('#tabs').style.display = 'none';
     $('#heroIntro').textContent = 'Un défi Orange Mali vous attend.';
     $('[data-nav="home"]').textContent = 'Jouer';
     $('#card-' + SINGLE + ' .tag').textContent = CFG.games[SINGLE].label;

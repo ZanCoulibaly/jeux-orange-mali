@@ -39,12 +39,17 @@ puis **Manual Deploy → Restart service**.
 | Memory Cards | `https://<votre-adresse>/jeu-memoire` |
 | Puzzle Image | `https://<votre-adresse>/jeu-puzzle` |
 
-## Export des joueurs (Excel / CSV)
-La clé est générée par Render : service → **Environment** → `ADMIN_KEY` (cliquez sur l'œil pour la voir).
+## Classement et export des joueurs (réservé aux administrateurs)
+Les joueurs ne voient pas le classement : ils voient seulement leur propre score.
+Le classement complet (nom, numéro, adresse, points, temps) est sur la page admin :
 ```
-https://<votre-adresse>/api/export?key=<ADMIN_KEY>
+https://<votre-adresse>/admin
 ```
-Ne partagez jamais ce lien : il contient les numéros complets et les adresses des joueurs.
+Elle demande la clé générée par Render : service → **Environment** → `ADMIN_KEY` (cliquez sur l'œil pour la voir).
+Le bouton **Exporter (Excel / CSV)** de cette page télécharge la liste complète des deux jeux.
+
+Ne communiquez la clé et l'adresse /admin qu'aux personnes autorisées : elles donnent accès aux numéros
+complets et aux adresses des joueurs.
 
 ## Nom de domaine Orange (optionnel)
 Render → service → **Settings → Custom Domains** → ajoutez par exemple `jeux.orangemali.com`,
