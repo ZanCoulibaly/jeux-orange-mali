@@ -55,6 +55,10 @@ Un compte qui n'est pas dans `admins` ne voit rien, même connecté.
 |---|---|
 | Memory Cards | `https://<votre-adresse>/jeu-memoire` |
 | Puzzle Image | `https://<votre-adresse>/jeu-puzzle` |
+| Roue des cadeaux | `https://<votre-adresse>/jeu-roue` |
+
+Lots et chances de la roue : `public/js/regles.js` (section `roue`). À fixer **avant** la publication du lien : les lots déjà obtenus sont recalculés à partir de cette liste.
+Tirage au sort : page `/admin`, onglet « Tirage au sort ».
 
 ## Classement et export des joueurs (réservé aux administrateurs)
 Les joueurs ne voient que leur propre score. Le classement complet (nom, numéro, adresse, points, chrono,

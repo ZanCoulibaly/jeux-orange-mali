@@ -12,6 +12,7 @@
 <script src="/js/regles.js"></script>
 <script src="/js/config.js"></script>
 <script src="/js/firebase-config.js"></script>
+<script src="/js/roue.js"></script>
 <script type="module" src="/js/data.js"></script>
 </head>
 <body>
@@ -37,10 +38,10 @@
   <section class="view" id="v-home">
     <div class="hero">
       <div>
-        <h2>Jouez, battez le chrono et <em>gagnez un maximum de points.</em></h2>
-        <p><span id="heroIntro">Deux défis Orange Mali vous attendent.</span> Inscrivez-vous avec votre numéro Orange, terminez le jeu avant la fin du temps et gagnez un maximum de points.</p>
+        <h2 id="heroTitle">Jouez, battez le chrono et <em>gagnez un maximum de points.</em></h2>
+        <p id="heroText"><span id="heroIntro">Trois jeux Orange Mali vous attendent.</span> Inscrivez-vous avec votre numéro Orange, terminez le jeu avant la fin du temps et gagnez un maximum de points.</p>
       </div>
-      <div class="rules">
+      <div class="rules" id="heroRules">
         <b>1.</b> Inscription avec votre numéro Orange Mali<br>
         <b>2.</b> Terminez avant la fin du chrono pour marquer des points<br>
         <b>3.</b> Plus vous êtes rapide et précis, plus vous gagnez<br>
@@ -64,6 +65,15 @@
           <p>Reconstituez le visuel Orange en échangeant les pièces. Touchez deux pièces pour les permuter.</p>
           <div class="meta"><span>Chrono <b id="dur-puzzle">60 s</b></span><span><b id="n-puzzle">9</b> pièces</span></div>
           <div id="act-puzzle"></div>
+        </div>
+      </article>
+      <article class="gcard" id="card-roue">
+        <div class="thumb" id="thumb-roue"><span class="tag">Jeu 3</span><canvas class="minirw" id="miniRoue" width="300" height="300"></canvas></div>
+        <div class="body">
+          <h3>Roue des cadeaux</h3>
+          <p>Tournez la roue Orange Mali et tentez de gagner un bonus internet, du crédit ou des SMS !</p>
+          <div class="meta"><span><b>1</b> tour par numéro</span><span><b id="n-roue">8</b> cases</span></div>
+          <div id="act-roue"></div>
         </div>
       </article>
     </div>

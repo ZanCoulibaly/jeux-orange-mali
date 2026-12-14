@@ -11,6 +11,7 @@
 <!-- Scripts : règles des jeux et configuration Firebase (la logique est dans js/admin.js) -->
 <script src="/js/regles.js"></script>
 <script src="/js/firebase-config.js"></script>
+<script src="/js/roue.js"></script>
 </head>
 <body>
 <header>
@@ -39,14 +40,17 @@
     </div>
     <div class="kpis">
       <div class="kpi"><small>Inscrits</small><b id="k-ins">–</b></div>
-      <div class="kpi"><small>Parties jouées</small><b id="k-par">–</b></div>
-      <div class="kpi"><small>Gagnées à temps</small><b id="k-win">–</b></div>
-      <div class="kpi"><small>Meilleur score</small><b id="k-top">–</b></div>
+      <div class="kpi"><small id="l-par">Parties jouées</small><b id="k-par">–</b></div>
+      <div class="kpi"><small id="l-win">Gagnées à temps</small><b id="k-win">–</b></div>
+      <div class="kpi"><small id="l-top">Meilleur score</small><b id="k-top">–</b></div>
     </div>
     <div class="tabs">
       <button data-g="memory" class="on" onclick="setGame('memory')">Memory Cards</button>
       <button data-g="puzzle" onclick="setGame('puzzle')">Puzzle Image</button>
+      <button data-g="roue" onclick="setGame('roue')">Roue des cadeaux</button>
+      <button data-g="tirage" onclick="setGame('tirage')">Tirage au sort</button>
     </div>
+    <div id="list">
     <div class="tools">
       <input class="search" id="q" placeholder="Rechercher un nom ou un numéro…" oninput="render()">
       <select id="sort" onchange="setSort(this.value)" aria-label="Trier la liste">
@@ -57,7 +61,36 @@
       </select>
     </div>
     <div class="tw" id="body"></div>
+    </div>
+
+    <!-- Tirage au sort : roue remplie avec les participants choisis -->
+    <div id="draw" style="display:none">
+      <div class="dgrid">
+        <div class="dwheel">
+          <canvas id="drawCv" aria-label="Roue du tirage au sort"></canvas>
+          <button class="btn big" id="drawBtn" onclick="drawSpin()">Lancer le tirage</button>
+        </div>
+        <div class="dside">
+          <label for="pool">Participants</label>
+          <select id="pool" onchange="drawPool()">
+            <option value="all">Tous les inscrits</option>
+            <option value="win-memory">Gagnants Memory Cards</option>
+            <option value="win-puzzle">Gagnants Puzzle Image</option>
+            <option value="top10-memory">Top 10 Memory Cards</option>
+            <option value="top10-puzzle">Top 10 Puzzle Image</option>
+            <option value="win-roue">Gagnants de la Roue des cadeaux</option>
+          </select>
+          <div class="dcount" id="dcount"></div>
+          <label class="chk"><input type="checkbox" id="dremove" checked> Retirer le gagnant de la roue après le tirage</label>
+          <button class="btn ghost" onclick="drawFull()">Plein écran (direct Facebook)</button>
+          <h3>Gagnants tirés</h3>
+          <ol class="dwin" id="dwin"><li class="muted">Aucun tirage pour le moment.</li></ol>
+          <p class="muted">La liste des gagnants tirés n'est pas enregistrée : notez-la ou faites une capture avant de quitter la page.</p>
+        </div>
+      </div>
+    </div>
   </section>
+<div class="dmodal" id="dmodal" onclick="this.classList.remove('on')"><div class="dbox" id="dbox"></div></div>
 </main>
 <script type="module" src="/js/admin.js"></script>
 </body>

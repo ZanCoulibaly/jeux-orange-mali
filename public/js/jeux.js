@@ -7,7 +7,7 @@ const dataReady = new Promise(r => window.DATA ? r() : addEventListener('data-re
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-const SINGLE = window.SINGLE || null;   // 'memory' ou 'puzzle' quand on arrive par le lien d'un jeu
+const SINGLE = window.SINGLE || null;   // 'memory', 'puzzle' ou 'roue' quand on arrive par le lien d'un jeu
 let CFG = null, ME = null, PLAYED = {}, pendingGame = null;
 const G = { game:null, token:null, timer:null, left:0, moves:0, over:false };
 
@@ -29,12 +29,13 @@ function renderWho(){
 function logout(){ localStorage.removeItem('om_me'); ME = null; PLAYED = {}; renderWho(); go('home'); }
 
 function renderHome(){
-  for (const g of ['memory','puzzle']) {
+  for (const g of ['memory','puzzle','roue']) {
     const p = PLAYED[g], el = $('#act-' + g);
     if (!el) continue;   // sur le lien d'un seul jeu, la carte de l'autre jeu est retirée
-    if (p && p.finished) el.innerHTML = `<div class="done">Déjà joué — <span>${p.score} pts</span> ${p.won ? '' : '(temps écoulé)'}</div>`;
+    if (g === 'roue' && p) el.innerHTML = `<div class="done">Déjà tourné — <span>${esc(p.lot || '')}</span></div>`;
+    else if (p && p.finished) el.innerHTML = `<div class="done">Déjà joué — <span>${p.score} pts</span> ${p.won ? '' : '(temps écoulé)'}</div>`;
     else if (p) el.innerHTML = `<div class="done">Participation utilisée (partie interrompue)</div>`;
-    else el.innerHTML = `<button class="btn" onclick="play('${g}')">Jouer maintenant</button>`;
+    else el.innerHTML = `<button class="btn" onclick="play('${g}')">${g === 'roue' ? 'Tourner la roue' : 'Jouer maintenant'}</button>`;
     // Page d'accueil générale : afficher le lien à partager de chaque jeu
     if (!SINGLE && window.LINKS) el.innerHTML += `<div class="glink">Lien à partager : <a href="${LINKS[g]}">${location.origin}${LINKS[g]}</a></div>`;
   }
@@ -55,6 +56,7 @@ $('#regForm').addEventListener('submit', async e => {
 function play(game){
   if (!ME) { pendingGame = game; return go('register'); }
   if (PLAYED[game]) return go('home');
+  if (game === 'roue') return playRoue();
   G.game = game; G.token = null; G.over = false;
   const g = CFG.games[game];
   const rules = game === 'memory'
@@ -111,6 +113,36 @@ async function endGame(won){
   setTimeout(() => $('#modal').classList.add('on'), won ? 500 : 100);
 }
 function closeModal(v){ $('#modal').classList.remove('on'); go(v); }
+
+// ---------- Roue des cadeaux ----------
+// Le lot n'est pas choisi par la page : Firebase enregistre l'heure du tour, le lot en découle (REGLES.roueLot).
+function playRoue(){
+  const g = CFG.games.roue;
+  $('#gameArea').style.display = 'none';
+  $('#gameIntro').style.display = '';
+  $('#gameIntro').innerHTML = `<div class="rw"><h2>${g.label}</h2>
+    <canvas id="roueCv" aria-label="Roue des cadeaux"></canvas>
+    <div class="warn">⚠ Un seul tour par numéro : le lot obtenu est définitif.</div>
+    <button class="btn" id="spinBtn">Tourner la roue</button> <button class="btn ghost" id="spinBack" onclick="go('home')">Retour</button></div>`;
+  go('game');
+  const roue = new Roue($('#roueCv'));
+  roue.setItems(g.segments.map(s => s.label));
+  $('#spinBtn').onclick = async () => {
+    $('#spinBtn').disabled = true; $('#spinBack').style.visibility = 'hidden';
+    let r;
+    try { r = await DATA.spin(ME.numero); }
+    catch (ex) { alert(ex.message); $('#spinBtn').disabled = false; $('#spinBack').style.visibility = ''; return; }
+    PLAYED.roue = r;
+    await roue.spinTo(r.index, r.again ? 2500 : 5500);
+    const prenom = esc(ME.nom.split(' ')[0]);
+    $('#mbox').innerHTML = (r.again ? `<h2>Vous avez déjà tourné la roue</h2><p>Votre lot :</p><div class="lot">${esc(r.lot)}</div>` :
+      r.won ? `<h2>Félicitations ${prenom} !</h2><p>Vous gagnez :</p><div class="lot">${esc(r.lot)}</div><p>Votre gain est enregistré. Orange Mali vous contactera au +223 ${esc(ME.numero)}.</p>`
+            : `<h2>Pas de chance, ${prenom}</h2><div class="lot" style="color:var(--g4)">Perdu</div><p>Merci pour votre participation ! Tentez votre chance sur nos autres jeux.</p>`)
+      + `<div class="acts"><a class="btn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.SHARE_URL || (window.LINKS ? location.origin + LINKS.roue : location.href))}">Partager sur Facebook</a>
+      <button class="btn ghost" onclick="closeModal('home')">Accueil</button></div>`;
+    setTimeout(() => $('#modal').classList.add('on'), 400);
+  };
+}
 
 // ---------- Memory ----------
 function initMemory(){
@@ -216,12 +248,18 @@ window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preve
   // illustration : cartes vues de dos (aucune image du jeu n'est chargée avant la partie)
   $('#thumb-memory').innerHTML += [0, 1, 2, 3].map(i => `<div class="mini" style="--r:${[-8, 4, -3, 7][i]}deg"><span>orange</span></div>`).join('');
   if (CFG.puzzleImages[0]) $('#thumb-puzzle').style.backgroundImage = `url("${CFG.puzzleImages[0]}")`;
+  $('#n-roue').textContent = CFG.games.roue.segments.length;
+  const mini = new Roue($('#miniRoue')); mini.setItems(CFG.games.roue.segments.map(s => s.label));
   if (SINGLE) {
-    const other = SINGLE === 'memory' ? 'puzzle' : 'memory';
-    $('#card-' + other).remove();
+    for (const other of ['memory', 'puzzle', 'roue']) if (other !== SINGLE) $('#card-' + other).remove();
     $('#games').classList.add('single');
     $('#heroIntro').textContent = 'Un défi Orange Mali vous attend.';
     $('#card-' + SINGLE + ' .tag').textContent = CFG.games[SINGLE].label;
+    if (SINGLE === 'roue') {
+      $('#heroTitle').innerHTML = 'Tournez la roue et <em>gagnez des cadeaux Orange.</em>';
+      $('#heroText').textContent = 'Inscrivez-vous avec votre numéro Orange Mali, tournez la roue et découvrez votre lot : bonus internet, crédit, SMS ou minutes d’appel.';
+      $('#heroRules').innerHTML = '<b>1.</b> Inscription avec votre numéro Orange Mali<br><b>2.</b> Tournez la roue des cadeaux<br><b>3.</b> Le lot est tiré au hasard par le serveur<br><b>4.</b> <b>Un seul tour</b> par numéro';
+    }
   }
   await dataReady;
   try { ME = JSON.parse(localStorage.getItem('om_me') || 'null'); } catch { ME = null; }

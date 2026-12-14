@@ -62,6 +62,18 @@ async function start(numero, game) {
   return { token: ref.id, duration: GAMES[game].duration };
 }
 
+// Roue des cadeaux : un seul tour. Firebase fixe l'heure, le lot en découle (REGLES.roueLot).
+// Si le numéro a déjà tourné la roue, on renvoie le lot obtenu la première fois.
+async function spin(numero) {
+  const ref = playRef(numero, 'roue');
+  let again = false;
+  try { await setDoc(ref, { numero, game: 'roue', startedAt: serverTimestamp(), finished: true }); }
+  catch (e) { if (!refused(e)) throw netError(e); again = true; }
+  const s = await getDocFromServer(ref).catch(e => { throw netError(e); });
+  if (!s.exists()) throw new Error('Inscrivez-vous d’abord.');
+  return { ...R.playResult('roue', toPlay(s.data())), again };
+}
+
 async function finish(token, won, moves) {
   const ref = doc(db, 'plays', token);
   const data = w => ({ finished: true, finishedAt: serverTimestamp(), won: w, moves });
@@ -83,5 +95,5 @@ function netError(e) {
     : 'Erreur, veuillez réessayer.');
 }
 
-window.DATA = { register, status, start, finish };
+window.DATA = { register, status, start, finish, spin };
 window.dispatchEvent(new Event('data-ready'));

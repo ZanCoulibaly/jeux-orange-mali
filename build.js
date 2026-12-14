@@ -1,5 +1,5 @@
 // Prépare le site à publier sur Firebase Hosting dans le dossier dist/ :
-//  - une page par jeu (/jeu-memoire, /jeu-puzzle) avec son aperçu Facebook, plus l'accueil et /admin
+//  - une page par jeu (/jeu-memoire, /jeu-puzzle, /jeu-roue) avec son aperçu Facebook, plus l'accueil et /admin
 //  - la liste des images des dossiers « jeu de memoire card » et « jeu Puzzle »
 // Lancé automatiquement par « firebase deploy ». Manuellement : node build.js
 const fs = require('fs');
@@ -30,6 +30,12 @@ const PAGES = {
     title: 'Jeu Puzzle Image – Orange Mali',
     desc: 'Reconstituez le visuel Orange Mali en moins de 60 secondes et gagnez un maximum de points !',
     share: 'partage-puzzle.jpg',
+  },
+  roue: {
+    file: 'jeu-roue.html', slug: '/jeu-roue',
+    title: 'Roue des cadeaux – Orange Mali',
+    desc: 'Tournez la roue Orange Mali et tentez de gagner un bonus internet, du crédit ou des SMS !',
+    share: 'partage-roue.jpg',
   },
 };
 

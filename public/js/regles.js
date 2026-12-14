@@ -3,6 +3,22 @@
 window.GAMES = {
   memory: { label: 'Memory Cards', duration: 60, pairs: 8 },   // 8 paires = 16 cartes (grille 4x4)
   puzzle: { label: 'Puzzle Image', duration: 60, grid: 3 },    // 3x3 = 9 pièces
+  // Roue des cadeaux : un seul tour par numéro. Cases dans l'ordre de la roue.
+  // « chance » = poids relatif (sur le total). perdu: true = case sans lot.
+  // ⚠ Changer les cases ou les chances après le lancement change aussi les lots déjà affichés dans l'admin.
+  roue: {
+    label: 'Roue des cadeaux', spin: true,
+    segments: [
+      { label: 'Super lot 5 Go',  chance: 2 },
+      { label: 'Perdu',           chance: 20, perdu: true },
+      { label: '500 F de crédit', chance: 10 },
+      { label: '100 SMS',         chance: 15 },
+      { label: 'Perdu',           chance: 20, perdu: true },
+      { label: '500 Mo internet', chance: 15 },
+      { label: '30 min d’appel',  chance: 10 },
+      { label: '1 Go internet',   chance: 8 },
+    ],
+  },
 };
 
 window.REGLES = {
@@ -25,9 +41,25 @@ window.REGLES = {
     return Math.max(100, Math.round(1000 + timeLeft * 10 - moves * 3));
   },
 
+  // Lot de la roue : tiré à partir de l'heure exacte (à la milliseconde) enregistrée par Firebase et du numéro.
+  // Personne ne choisit cette heure : ni le joueur, ni la page. La page et l'admin font le même calcul.
+  roueLot(numero, ms) {
+    let h = 2166136261 >>> 0;
+    for (const ch of numero + ':' + ms) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+    const segs = GAMES.roue.segments, total = segs.reduce((s, x) => s + x.chance, 0);
+    let u = (h >>> 0) / 4294967296 * total;
+    for (let i = 0; i < segs.length; i++) { u -= segs[i].chance; if (u < 0) return i; }
+    return segs.length - 1;
+  },
+
   // Résultat d'une partie à partir de ce qui est enregistré (heures données par Firebase, en ms).
   // Une partie jamais terminée (page fermée) compte comme « temps écoulé » une fois le chrono dépassé.
   playResult(game, p, nowMs = Date.now()) {
+    if (game === 'roue') {
+      const index = this.roueLot(p.numero, p.startedAt), s = GAMES.roue.segments[index];
+      return { finished: true, won: !s.perdu, score: 0, lot: s.label, index, elapsedMs: 0, moves: 0, date: p.startedAt };
+    }
     const g = GAMES[game], durMs = g.duration * 1000;
     if (!p.finished) {
       if (p.startedAt && nowMs - p.startedAt > durMs + 10000)

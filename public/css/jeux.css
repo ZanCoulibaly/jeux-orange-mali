@@ -59,7 +59,14 @@ input:focus,textarea:focus{border-color:var(--orange)}
 .hero p{color:var(--g5);font-size:17px;margin-top:16px;line-height:1.5;max-width:520px}
 .rules{border-left:4px solid var(--orange);padding:4px 0 4px 20px;font-size:15px;line-height:1.7;color:var(--g5)}
 .rules b{color:#fff}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.gcard .thumb .minirw{height:100%;aspect-ratio:1;width:auto;max-width:100%}
+.gcard .thumb#thumb-roue{background:radial-gradient(circle at 50% 55%,#3a1d00 0,#000 70%)}
+/* Roue des cadeaux */
+.rw{max-width:560px}
+.rw canvas{display:block;width:min(100%,420px);aspect-ratio:1;margin:8px auto 20px}
+.rw .btn{min-width:220px;justify-content:center}
+.lot{font-size:30px;font-weight:700;color:var(--orange);margin:6px 0 10px;letter-spacing:-.5px}
 .gcard{min-width:0;background:var(--g1);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--g2)}
 .gcard .thumb{aspect-ratio:16/9;background:#000 center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;overflow:hidden}
 .gcard .thumb img{width:22%;min-width:0;flex-shrink:1;max-width:110px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}

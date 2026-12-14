@@ -52,6 +52,31 @@ tr.r1 .rk{background:var(--orange);color:#000}tr.r2 .rk{background:#fff;color:#0
 .tag.ok{background:rgba(50,200,50,.15);color:var(--ok)}.tag.ko{background:var(--g2);color:var(--g4)}
 .muted{color:var(--g4);font-size:12px}
 .empty{text-align:center;color:var(--g4);padding:48px 0}
+.tag.lot{background:rgba(255,121,0,.15);color:var(--orange)}
+/* Tirage au sort */
+#draw{margin-top:20px;background:#000}
+#draw:fullscreen{padding:24px;overflow:auto}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:start}
+.dwheel{text-align:center}
+.dwheel canvas{display:block;width:min(100%,560px);aspect-ratio:1;margin:0 auto 18px}
+#draw:fullscreen .dwheel canvas{width:min(100%,78vh)}
+.btn.big{font-size:18px;padding:16px 34px}
+.btn:disabled{opacity:.5;cursor:default}
+.dside{display:flex;flex-direction:column;gap:12px;background:var(--g1);padding:20px;border-top:6px solid var(--orange)}
+.dside label{font-size:13px;color:var(--g4);font-weight:700}
+.dside .chk{display:flex;gap:8px;align-items:center;color:var(--g5);font-weight:400;font-size:14px;cursor:pointer}
+.dside .chk input{width:18px;height:18px;accent-color:var(--orange)}
+.dside h3{font-size:18px;margin-top:8px}
+.dcount{font-size:14px;color:var(--g5)}.dcount b{color:var(--orange);font-size:20px}
+.dwin{padding-left:22px;font-size:14px;line-height:1.5;max-height:300px;overflow:auto}
+.dwin li{padding:4px 0;border-bottom:1px solid var(--g2)}.dwin li span{color:var(--g4);font-size:12px;display:block}
+.dmodal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.dmodal.on{display:flex}
+.dbox{background:var(--g1);border-top:8px solid var(--orange);padding:36px 32px;text-align:center;max-width:520px;width:100%;animation:pop .35s ease-out}
+.dbox small{color:var(--g4);text-transform:uppercase;letter-spacing:1px;font-size:12px}
+.dbox h2{font-size:clamp(28px,6vw,44px);color:var(--orange);margin:10px 0;letter-spacing:-1px;word-break:break-word}
+.dbox p{color:var(--g5);font-size:15px;line-height:1.5}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 @media (max-width:900px){
   /* en-tête : titre court, e-mail masqué, déconnexion toujours visible */
   header{padding:10px 14px;gap:10px}
@@ -69,7 +94,10 @@ tr.r1 .rk{background:var(--orange);color:#000}tr.r2 .rk{background:#fff;color:#0
   .top .btn{flex:1;justify-content:center;padding:12px 10px;font-size:14px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
   .kpi{padding:10px 12px}.kpi b{font-size:22px}.kpi small{font-size:11px}
-  .tabs button{flex:1;font-size:14px;padding:12px 8px}
+  .tabs{overflow-x:auto}
+  .tabs button{flex:1 0 auto;font-size:14px;padding:12px 12px;white-space:nowrap}
+  .dgrid{grid-template-columns:minmax(0,1fr);gap:20px}
+  .dbox{padding:28px 18px}
   .tools{flex-direction:column;align-items:stretch;gap:8px}
   .search,select{width:100%;max-width:none}
   /* tableau -> une carte par joueur */
