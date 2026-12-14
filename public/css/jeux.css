@@ -85,7 +85,21 @@ input:focus,textarea:focus{border-color:var(--orange)}
 .done span{color:var(--orange)}
 .games.single{grid-template-columns:minmax(0,1fr);max-width:600px;margin:0 auto}
 .glink{font-size:12px;color:var(--g4);margin-top:6px;word-break:break-all}
-.btn.fb{background:#1877F2;color:#fff}.btn.fb:hover{background:#fff;color:#1877F2}
+/* Partage du résultat : icônes rondes Facebook, X, WhatsApp */
+.share{margin-top:22px}
+.share small{display:block;color:var(--g4);font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:12px}
+.sicons{display:flex;justify-content:center;gap:18px}
+.sico{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;
+  box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.25);transition:transform .15s,box-shadow .15s}
+.sico:hover,.sico:focus-visible{transform:translateY(-3px) scale(1.06);box-shadow:0 12px 24px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.25);outline:none}
+.sico:active{transform:scale(.95)}
+.sico svg{width:28px;height:28px;display:block}
+.sico.fb{background:radial-gradient(circle at 30% 25%,#4a9bff,#1877F2 55%,#0d5ac2)}
+.sico.x{background:radial-gradient(circle at 30% 25%,#3a3a3a,#0f0f0f 60%,#000);border:1px solid #444}
+.sico.x svg{width:22px;height:22px}
+.sico.wa svg{width:28px;height:28px}
+.sico.fb svg{width:34px;height:34px}
+.sico.wa{background:radial-gradient(circle at 30% 25%,#5ff08f,#25D366 55%,#128C4a)}
 
 /* ---------- Register ---------- */
 .reg{max-width:520px;margin:0 auto;background:var(--g1);padding:32px;border-top:6px solid var(--orange)}
