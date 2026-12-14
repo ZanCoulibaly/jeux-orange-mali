@@ -5,7 +5,7 @@
   "description": "Jeux Orange Mali : Memory Cards, Puzzle Image, Roue des cadeaux (site sur Cloudflare, base Firebase Firestore, offres gratuites)",
   "scripts": {
     "build": "node build.js",
-    "local": "node build.js && npx -y firebase-tools@13.35.1 emulators:start --project jeux-orange-mali --import=./emulator-data --export-on-exit",
+    "local": "SITE_URL=http://localhost:5000 node build.js && (npx -y firebase-tools@13.35.1 emulators:start --only firestore,auth --project jeux-orange-mali --import=./emulator-data --export-on-exit & npx wrangler pages dev dist --port 5000)",
     "deploy": "node build.js && wrangler pages deploy && firebase deploy --only hosting,firestore:rules"
   },
   "engines": {

@@ -13,7 +13,11 @@
   « Domaines autorisés » de Firebase Authentication (console Firebase > Authentication > Paramètres).
 
 **Publier une modification :** `node build.js`, puis `npx wrangler pages deploy` (Cloudflare) et
-`firebase deploy --only hosting,firestore:rules --account digitalmalikonews@gmail.com` (règles + redirections).
+`firebase deploy --only hosting,firestore:rules` (règles + redirections).
+
+**Configuration Firebase :** elle est dans `firebase.config.json`, qui n'est **pas** envoyé sur GitHub.
+Sur un nouvel ordinateur : copiez `firebase.config.exemple.json` en `firebase.config.json` et remplissez-le
+(console Firebase > Paramètres du projet > Vos applications > Configuration). Dans le site publié, elle est codée.
 
 La sécurité anti-fraude est assurée par les **règles Firestore** (`firestore.rules`) :
 - une seule partie par numéro et par jeu (l'identifiant de la partie est `numéro_jeu`) ;
@@ -98,7 +102,7 @@ git push
 ```
 
 ## Tester sur son ordinateur (sans rien envoyer en ligne)
-Double-cliquez **Lancer les jeux.bat** (ou `npm run local`) : le site s'ouvre sur `http://localhost:5000`
+Double-cliquez **Lancer les jeux.bat** : le site s'ouvre sur `http://localhost:5000` (serveur local Cloudflare)
 avec une base de test locale (émulateur Firebase). Les données de test sont gardées dans `emulator-data/`.
 Pour tester `/admin` en local : `http://localhost:4000` → **Authentication** (ajouter un utilisateur),
 puis **Firestore** (collection `admins`, document = son UID).

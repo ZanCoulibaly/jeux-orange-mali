@@ -2,13 +2,18 @@
 // Expose window.DATA = { register, status, start, finish } puis déclenche l'événement « data-ready ».
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js';
 import {
-  getFirestore, connectFirestoreEmulator, doc, setDoc, updateDoc, getDoc, getDocFromServer, serverTimestamp,
+  getFirestore, doc, setDoc, updateDoc, getDoc, getDocFromServer, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 
 const app = initializeApp(window.FIREBASE_CONFIG);
 const db = getFirestore(app);
-// En local (firebase emulators:start), on utilise la base de test et pas la vraie
-if (['localhost', '127.0.0.1'].includes(location.hostname)) connectFirestoreEmulator(db, location.hostname, 8080);
+/*@local*/
+// Tests sur l'ordinateur uniquement (retiré du site publié par build.js) : base de test locale
+if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  const { connectFirestoreEmulator } = await import('https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js');
+  connectFirestoreEmulator(db, location.hostname, 8080);
+}
+/*@fin-local*/
 
 const R = window.REGLES;
 const refused = e => e && e.code === 'permission-denied';

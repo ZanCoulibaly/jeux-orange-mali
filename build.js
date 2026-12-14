@@ -70,8 +70,17 @@ for (const [game, dir] of Object.entries(DIRS)) {
 fs.copyFileSync(path.join(ROOT, 'logo orange mali.jpg'), path.join(DIST, 'logo.jpg'));
 fs.writeFileSync(path.join(DIST, 'js', 'config.js'), `// Généré par build.js\nwindow.IMAGES = ${JSON.stringify(IMAGES, null, 2)};\n`);
 
+// Configuration Firebase : lue dans firebase.config.json (hors de GitHub, voir firebase.config.exemple.json)
+// et écrite codée dans le site publié (aucune clé lisible en clair dans le code).
+const FB_FILE = path.join(ROOT, 'firebase.config.json');
+if (!fs.existsSync(FB_FILE)) { console.error('firebase.config.json manquant : copiez firebase.config.exemple.json et remplissez-le (console Firebase > Paramètres du projet > Vos applications).'); process.exit(1); }
+const fbCode = Buffer.from(JSON.stringify(JSON.parse(fs.readFileSync(FB_FILE, 'utf8')))).toString('base64').split('').reverse().join('');
+fs.writeFileSync(path.join(DIST, 'js', 'firebase-config.js'),
+  `window.FIREBASE_CONFIG=JSON.parse(atob(${JSON.stringify(fbCode)}.split("").reverse().join("")));`);
+
 // 3. pages
 const base = siteUrl();
+const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)/.test(base);
 const template = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
 const LINKS = Object.fromEntries(Object.entries(PAGES).map(([g, p]) => [g, p.slug]));
 
@@ -124,6 +133,8 @@ for (const dir of ['css', 'js']) {
   for (const f of fs.readdirSync(path.join(DIST, dir))) {
     const ext = path.extname(f);
     let code = replaceAll(fs.readFileSync(path.join(DIST, dir, f), 'utf8'));
+    // site publié : le code de test local (connexion aux émulateurs) est retiré
+    if (!LOCAL) code = code.replace(/\/\*@local\*\/[\s\S]*?\/\*@fin-local\*\//g, '');
     if (esbuild) code = esbuild.transformSync(code, { loader: ext === '.css' ? 'css' : 'js', minify: true, legalComments: 'none', charset: 'utf8' }).code;
     const to = `/s/${hash(code)}${ext}`;
     fs.writeFileSync(path.join(DIST, to), code);

@@ -1,17 +1,22 @@
 // Page d'administration : connexion Firebase, classements, Roue des cadeaux, tirage au sort, tri, recherche et export CSV.
 
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js';
-import { getAuth, connectAuthEmulator, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-import { getFirestore, connectFirestoreEmulator, collection, getDocs, doc, getDoc }
+import { getFirestore, collection, getDocs, doc, getDoc }
   from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 
 const app = initializeApp(window.FIREBASE_CONFIG);
 const auth = getAuth(app), db = getFirestore(app);
+/*@local*/
+// Tests sur l'ordinateur uniquement (retiré du site publié par build.js) : base et comptes de test locaux
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  const { connectAuthEmulator } = await import('https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js');
+  const { connectFirestoreEmulator } = await import('https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js');
   connectAuthEmulator(auth, `http://${location.hostname}:9099`, { disableWarnings: true });
   connectFirestoreEmulator(db, location.hostname, 8080);
 }
+/*@fin-local*/
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
