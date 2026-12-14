@@ -36,7 +36,13 @@
   .tabs{display:flex;border-bottom:1px solid var(--g2);margin-bottom:8px}
   .tabs button{background:none;color:var(--g4);font-weight:700;font-size:16px;padding:12px 20px;border-bottom:4px solid transparent;margin-bottom:-1px}
   .tabs button.on{color:#fff;border-color:var(--orange)}
-  .search{max-width:320px;margin:14px 0}
+  .tools{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;align-items:center}
+  .search{max-width:320px}
+  select{font:inherit;font-size:15px;padding:12px 14px;border:2px solid var(--g3);background:#000;color:#fff;outline:none;max-width:100%}
+  select:focus{border-color:var(--orange)}
+  th.s{cursor:pointer;user-select:none}th.s:hover{color:#fff}
+  th.s.on{color:var(--orange)}
+  th.s i{font-style:normal;margin-left:4px}
   .tw{overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
   th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--g4);padding:10px;border-bottom:2px solid var(--g2);white-space:nowrap}
@@ -91,14 +97,22 @@
       <button data-g="memory" class="on" onclick="setGame('memory')">Memory Cards</button>
       <button data-g="puzzle" onclick="setGame('puzzle')">Puzzle Image</button>
     </div>
-    <input class="search" id="q" placeholder="Rechercher un nom ou un numéro…" oninput="render()">
+    <div class="tools">
+      <input class="search" id="q" placeholder="Rechercher un nom ou un numéro…" oninput="render()">
+      <select id="sort" onchange="setSort(this.value)" aria-label="Trier la liste">
+        <option value="score">Trier par points (meilleur d'abord)</option>
+        <option value="temps">Trier par chrono (plus rapide d'abord)</option>
+        <option value="date-desc">Trier par date et heure (plus récent d'abord)</option>
+        <option value="date-asc">Trier par date et heure (plus ancien d'abord)</option>
+      </select>
+    </div>
     <div class="tw" id="body"></div>
   </section>
 </main>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let KEY = sessionStorage.getItem('om_admin') || '', GAME = 'memory', DATA = null;
+let KEY = sessionStorage.getItem('om_admin') || '', GAME = 'memory', DATA = null, SORT = 'score';
 
 async function call(url){
   const r = await fetch(url, { headers: { 'X-Admin-Key': KEY } });
@@ -126,23 +140,42 @@ async function load(){
   render();
 }
 
+// Tri : le rang affiché reste le classement officiel (points, puis chrono, puis heure de fin)
+const SORTS = {
+  score:      (a, b) => b.score - a.score || a.temps - b.temps || a.date - b.date,
+  temps:      (a, b) => (b.gagne - a.gagne) || a.temps - b.temps || b.score - a.score || a.date - b.date, // gagnants d'abord, du plus rapide au plus lent
+  'date-desc':(a, b) => b.date - a.date,
+  'date-asc': (a, b) => a.date - b.date,
+};
+function setSort(k){
+  // un clic sur l'en-tête Date inverse l'ordre si on trie déjà par date
+  if (k === 'date') k = SORT === 'date-desc' ? 'date-asc' : 'date-desc';
+  SORT = k; $('#sort').value = k; render();
+}
+const th = (label, key, cls = '') => {
+  const on = SORT === key || (key === 'date' && SORT.startsWith('date'));
+  const arrow = !on ? '' : key === 'score' ? '↓' : key === 'temps' ? '↑' : SORT === 'date-desc' ? '↓' : '↑';
+  return `<th class="s ${cls} ${on ? 'on' : ''}" onclick="setSort('${key}')" title="Trier">${label}<i>${arrow}</i></th>`;
+};
+
 function render(){
   if (!DATA) return;
   const q = $('#q').value.trim().toLowerCase().replace(/\s/g, '');
   const rows = DATA.rows.filter(r => !q || r.nom.toLowerCase().replace(/\s/g, '').includes(q) || r.numero.includes(q));
   if (!rows.length) { $('#body').innerHTML = `<div class="empty">${DATA.rows.length ? 'Aucun résultat.' : 'Aucune partie jouée pour le moment.'}</div>`; return; }
   const fmt = n => n.replace(/(\d{2})(?=\d)/g, '$1 ');
-  $('#body').innerHTML = `<table><thead><tr><th>Rang</th><th>Nom et prénom</th><th>Numéro</th><th>Adresse</th><th>Résultat</th><th class="num">Temps</th><th class="num">Coups</th><th class="num">Points</th><th>Date</th></tr></thead><tbody>${
+  rows.sort(SORTS[SORT]);
+  $('#body').innerHTML = `<table><thead><tr><th>Rang</th><th>Nom et prénom</th><th>Numéro</th><th>Adresse</th><th>Résultat</th>${th('Chrono', 'temps', 'num')}<th class="num">Coups</th>${th('Points', 'score', 'num')}${th('Date et heure', 'date')}</tr></thead><tbody>${
     rows.map(r => `<tr class="r${r.rang}">
       <td><span class="rk">${r.rang}</span></td>
       <td><b>${esc(r.nom)}</b></td>
       <td style="white-space:nowrap">+223 ${esc(fmt(r.numero))}</td>
       <td>${esc(r.adresse)}</td>
       <td>${r.gagne ? '<span class="tag ok">Gagné</span>' : '<span class="tag ko">Temps écoulé</span>'}</td>
-      <td class="num">${r.temps ?? '–'} s</td>
+      <td class="num">${r.temps == null ? '–' : r.temps.toLocaleString('fr-FR', { minimumFractionDigits: 1 })} s</td>
       <td class="num">${r.coups}</td>
       <td class="num pts">${r.score}</td>
-      <td class="muted" style="white-space:nowrap">${r.date ? new Date(r.date).toLocaleString('fr-FR', { dateStyle:'short', timeStyle:'short' }) : ''}</td></tr>`).join('')
+      <td class="muted" style="white-space:nowrap">${r.date ? new Date(r.date).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' }) : ''}</td></tr>`).join('')
   }</tbody></table>`;
 }
 

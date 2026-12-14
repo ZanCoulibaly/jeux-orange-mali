@@ -56,6 +56,10 @@ function isAdmin(req, url) {
 }
 
 // ---------- Points ----------
+const ms = p => p.elapsedMs ?? (p.elapsed ?? 0) * 1000;
+const chrono = p => Math.round(ms(p) / 100) / 10;          // secondes, 1 décimale
+const ranking = (a, b) => b.score - a.score || ms(a) - ms(b) || a.finishedAt - b.finishedAt;
+
 function computeScore(game, won, elapsed, moves) {
   if (!won) return 0;
   const g = GAMES[game];
@@ -73,7 +77,7 @@ function finalizeExpired() {
   for (const p of db.plays) {
     const g = GAMES[p.game];
     if (!p.finishedAt && Date.now() - p.startedAt > (g.duration + 10) * 1000) {
-      Object.assign(p, { finishedAt: p.startedAt + g.duration * 1000, won: false, score: 0, elapsed: g.duration });
+      Object.assign(p, { finishedAt: p.startedAt + g.duration * 1000, won: false, score: 0, elapsed: g.duration, elapsedMs: g.duration * 1000 });
       changed = true;
     }
   }
@@ -84,12 +88,12 @@ function leaderboard(game) {
   finalizeExpired();
   return db.plays
     .filter(p => p.game === game && p.finishedAt)
-    .sort((a, b) => b.score - a.score || a.elapsed - b.elapsed || a.finishedAt - b.finishedAt)
+    .sort(ranking)
     .map((p, i) => {
       const pl = db.players[p.numero] || {};
       return {
         rang: i + 1, nom: pl.nom || '?', numero: p.numero, adresse: pl.adresse || '',
-        score: p.score, gagne: p.won, temps: p.elapsed, coups: p.moves, date: p.finishedAt,
+        score: p.score, gagne: p.won, temps: chrono(p), coups: p.moves, date: p.finishedAt,
       };
     });
 }
@@ -180,7 +184,8 @@ const server = http.createServer(async (req, res) => {
       if (!play) return send(res, 404, { error: 'Partie introuvable' });
       if (play.finishedAt) return send(res, 409, { error: 'Partie déjà terminée', score: play.score });
       const g = GAMES[play.game];
-      const elapsed = Math.round((Date.now() - play.startedAt) / 1000);
+      const elapsedMs = Date.now() - play.startedAt;
+      const elapsed = Math.round(elapsedMs / 1000);
       // Victoire valable seulement avant la fin du chrono (2 s de tolérance réseau)
       const moves = Math.max(0, parseInt(b.moves, 10) || 0);
       // Garde-fou : une victoire humainement impossible (trop rapide / trop peu de coups) est refusée
@@ -188,11 +193,12 @@ const server = http.createServer(async (req, res) => {
       const won = !!b.won && plausible && elapsed <= g.duration + 2;
       play.finishedAt = Date.now();
       play.elapsed = Math.min(elapsed, g.duration);
+      play.elapsedMs = Math.min(elapsedMs, g.duration * 1000);
       play.moves = moves;
       play.won = won;
       play.score = computeScore(play.game, won, play.elapsed, moves);
       saveDb();
-      return send(res, 200, { won, score: play.score, elapsed: play.elapsed });
+      return send(res, 200, { won, score: play.score, elapsed: chrono(play) });
     }
 
     if (p === '/api/leaderboard' && req.method === 'GET') {
@@ -205,14 +211,14 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/export' && req.method === 'GET') {
       if (!isAdmin(req, url)) return send(res, 403, { error: 'Accès refusé' });
       const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const lines = [['Jeu', 'Rang', 'Nom et prénom', 'Numéro', 'Adresse', 'Points', 'Gagné', 'Temps (s)', 'Coups', 'Date'].map(esc).join(';')];
+      const lines = [['Jeu', 'Rang', 'Nom et prénom', 'Numéro', 'Adresse', 'Points', 'Gagné', 'Chrono (s)', 'Coups', 'Date'].map(esc).join(';')];
       for (const game of Object.keys(GAMES)) {
         db.plays.filter(x => x.game === game && x.finishedAt)
-          .sort((a, b) => b.score - a.score || a.elapsed - b.elapsed || a.finishedAt - b.finishedAt)
+          .sort(ranking)
           .forEach((x, i) => {
             const pl = db.players[x.numero] || {};
             lines.push([GAMES[game].label, i + 1, pl.nom, x.numero, pl.adresse, x.score, x.won ? 'Oui' : 'Non',
-              x.elapsed, x.moves, new Date(x.finishedAt).toLocaleString('fr-FR')].map(esc).join(';'));
+              chrono(x).toFixed(1).replace('.', ','), x.moves, new Date(x.finishedAt).toLocaleString('fr-FR')].map(esc).join(';'));
           });
       }
       res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="classement-jeux-orange.csv"' });
