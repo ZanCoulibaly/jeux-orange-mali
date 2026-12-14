@@ -115,17 +115,23 @@ function closeModal(v){ $('#modal').classList.remove('on'); go(v); }
 // ---------- Memory ----------
 function initMemory(){
   const imgs = shuffle([...CFG.memoryImages]).slice(0, CFG.games.memory.pairs);
-  const deck = shuffle([...imgs, ...imgs].map((src, i) => ({ src, id: imgs.indexOf(src) })));
+  const deck = shuffle([...imgs, ...imgs].map(src => ({ src, id: imgs.indexOf(src) })));
+  // précharge les images (cache du navigateur) pour un retournement instantané
+  imgs.forEach(src => { new Image().src = src; });
   $('#gProgLbl').textContent = 'Paires'; $('#gProg').textContent = '0/' + imgs.length;
   const b = $('#board'); b.className = 'mgrid'; b.innerHTML = '';
   let open = [], lock = false, found = 0;
   deck.forEach(c => {
     const el = document.createElement('button');
     el.className = 'card';
-    el.innerHTML = `<div class="in"><div class="b"><span>orange</span></div><div class="f"><img src="${c.src}" alt="" draggable="false"></div></div>`;
+    // Anti-triche : l'image n'est mise dans la page qu'au moment où la carte est retournée
+    // (sinon l'inspecteur du navigateur montrerait toutes les paires dès le début).
+    el.innerHTML = `<div class="in"><div class="b"><span>orange</span></div><div class="f"></div></div>`;
+    const face = el.querySelector('.f');
     el.onclick = () => {
       if (lock || G.over || el.classList.contains('flip') || el.classList.contains('ok')) return;
-      el.classList.add('flip'); open.push({ el, c });
+      face.innerHTML = `<img src="${c.src}" alt="" draggable="false">`;
+      el.classList.add('flip'); open.push({ el, c, face });
       if (open.length < 2) return;
       addMove();
       const [a, z] = open; open = [];
@@ -135,7 +141,10 @@ function initMemory(){
         if (found === imgs.length) endGame(true);
       } else {
         lock = true;
-        setTimeout(() => { a.el.classList.remove('flip'); z.el.classList.remove('flip'); lock = false; }, 800);
+        setTimeout(() => {
+          a.el.classList.remove('flip'); z.el.classList.remove('flip'); lock = false;
+          setTimeout(() => { if (!a.el.classList.contains('flip')) a.face.innerHTML = ''; if (!z.el.classList.contains('flip')) z.face.innerHTML = ''; }, 450); // après l'animation
+        }, 800);
       }
     };
     b.appendChild(el);
@@ -184,6 +193,17 @@ function initPuzzle(){
   }
   count(); render();
 }
+
+// ---------- Dissuasion : clic droit et raccourcis des outils de développement ----------
+// Décourage les curieux ; la vraie protection reste les règles Firestore (chrono et participation vérifiés par Firebase).
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('dragstart', e => { if (e.target.tagName === 'IMG') e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  const k = e.key.toUpperCase(), ctrl = e.ctrlKey || e.metaKey;
+  if (k === 'F12' || (ctrl && e.shiftKey && ['I', 'J', 'C'].includes(k)) || (ctrl && ['U', 'S'].includes(k))) {
+    e.preventDefault(); e.stopPropagation();
+  }
+}, true);
 
 // ---------- Démarrage ----------
 window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preventDefault(); e.returnValue = ''; } });

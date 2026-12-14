@@ -92,6 +92,51 @@ for (const [game, pg] of Object.entries(PAGES)) {
     template.replace(/<title>.*?<\/title>/, `<title>${attr(pg.title)}</title>`).replace('<!--OG-->', tags));
 }
 
-console.log(`Site prêt dans dist/ (adresse : ${base})`);
+// 4. Protection : code compressé (sans commentaires) et fichiers renommés avec des noms illisibles.
+//    /js/jeux.js -> /s/<empreinte>.js, /css/jeux.css -> /s/<empreinte>.css, images -> /i/<empreinte>.<ext>
+//    Les dossiers js/, css/ et assets/ n'existent plus dans la version publiée.
+const crypto = require('crypto');
+let esbuild = null;
+try { esbuild = require('esbuild'); } catch { console.warn('(esbuild absent : code non compressé, lancez « npm install »)'); }
+const hash = buf => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 10);
+const RENAMED = {};   // ancien chemin -> nouveau chemin
+const replaceAll = (text) => Object.entries(RENAMED).reduce((t, [a, b]) => t.split(a).join(b), text);
+fs.mkdirSync(path.join(DIST, 's')); fs.mkdirSync(path.join(DIST, 'i'));
+
+// 4a. images (et logo, aperçus Facebook)
+const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+const images = [...walk(path.join(DIST, 'assets')), path.join(DIST, 'logo.jpg'),
+  ...Object.values(PAGES).map(p => path.join(DIST, p.share)).filter(f => fs.existsSync(f))];
+for (const f of images) {
+  const buf = fs.readFileSync(f), ext = path.extname(f).toLowerCase();
+  const to = `/i/${hash(buf)}${ext}`;
+  fs.writeFileSync(path.join(DIST, to), buf);
+  RENAMED['/' + path.relative(DIST, f).split(path.sep).join('/')] = to;
+  fs.rmSync(f);
+}
+fs.rmSync(path.join(DIST, 'assets'), { recursive: true, force: true });
+
+// 4b. CSS et JS : chemins d'images remplacés, compression, puis renommage
+for (const dir of ['css', 'js']) {
+  for (const f of fs.readdirSync(path.join(DIST, dir))) {
+    const ext = path.extname(f);
+    let code = replaceAll(fs.readFileSync(path.join(DIST, dir, f), 'utf8'));
+    if (esbuild) code = esbuild.transformSync(code, { loader: ext === '.css' ? 'css' : 'js', minify: true, legalComments: 'none', charset: 'utf8' }).code;
+    const to = `/s/${hash(code)}${ext}`;
+    fs.writeFileSync(path.join(DIST, to), code);
+    RENAMED[`/${dir}/${f}`] = to;
+  }
+  fs.rmSync(path.join(DIST, dir), { recursive: true });
+}
+
+// 4c. pages HTML : nouveaux chemins, sans commentaires ni indentation
+for (const f of fs.readdirSync(DIST).filter(f => f.endsWith('.html'))) {
+  const html = replaceAll(fs.readFileSync(path.join(DIST, f), 'utf8'))
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/\n\s+/g, '\n').replace(/\n{2,}/g, '\n');
+  fs.writeFileSync(path.join(DIST, f), html);
+}
+
+console.log(`Site prêt dans dist/ (adresse : ${base}) — ${Object.keys(RENAMED).length} fichiers renommés${esbuild ? ', code compressé' : ''}`);
 for (const pg of Object.values(PAGES)) console.log(`  ${base}${pg.slug}`);
 console.log(`  ${base}/admin`);
