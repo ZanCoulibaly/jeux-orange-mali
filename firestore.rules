@@ -6,6 +6,7 @@ rules_version = '2';
 //                              heures de début et de fin données par Firebase (request.time), pas par le téléphone
 //                              Roue des cadeaux (game 'roue') : un seul document, créé déjà terminé ; le lot se
 //                              déduit de l'heure startedAt fixée par Firebase (voir REGLES.roueLot)
+//  - tirages/{id}            : gagnants des tirages au sort (page admin), réservés aux administrateurs
 //  - admins/{uid}            : comptes administrateurs (créés à la main dans la console Firebase)
 // ⚠ Durées et minimums à garder identiques à public/js/regles.js
 
@@ -68,6 +69,14 @@ service cloud.firestore {
             || victoireValide(resource.data.game,
                               request.time.toMillis() - resource.data.startedAt.toMillis(),
                               request.resource.data.moves));
+    }
+
+    match /tirages/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['nom', 'numero', 'adresse', 'liste', 'at', 'par'])
+        && request.resource.data.keys().hasAll(['nom', 'numero', 'liste', 'at'])
+        && request.resource.data.at == request.time;
     }
 
     match /admins/{uid} {

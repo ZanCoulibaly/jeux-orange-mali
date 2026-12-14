@@ -3,7 +3,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-import { getFirestore, collection, getDocs, doc, getDoc }
+import { getFirestore, collection, getDocs, doc, getDoc, addDoc, deleteDoc, serverTimestamp }
   from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 
 const app = initializeApp(window.FIREBASE_CONFIG);
@@ -51,7 +51,9 @@ onAuthStateChanged(auth, async user => {
 window.load = async () => {
   $('#body').innerHTML = '<div class="empty">Chargement…</div>';
   try {
-    const [ps, gs] = await Promise.all([getDocs(collection(db, 'players')), getDocs(collection(db, 'plays'))]);
+    const [ps, gs, ts] = await Promise.all([getDocs(collection(db, 'players')), getDocs(collection(db, 'plays')), getDocs(collection(db, 'tirages'))]);
+    DRAW.wins = []; ts.forEach(d => { const t = d.data(); DRAW.wins.push({ ...t, id: d.id, at: t.at?.toMillis() || Date.now() }); });
+    DRAW.wins.sort((a, b) => a.at - b.at); renderWins();
     const players = {}; ps.forEach(d => players[d.id] = d.data());
     const now = Date.now(), byGame = { memory: [], puzzle: [], roue: [] };
     gs.forEach(d => {
@@ -154,7 +156,8 @@ function renderRoue(rows){
 
 // ---------- Tirage au sort ----------
 // Tirage avec le générateur aléatoire sécurisé du navigateur (crypto), puis la roue s'arrête sur le gagnant.
-const DRAW = { roue: null, pool: [], removed: new Set(), wins: [] };
+// Les gagnants tirés sont enregistrés dans Firestore (collection « tirages », réservée aux administrateurs).
+const DRAW = { roue: null, pool: [], wins: [] };
 const POOLS = {
   all:            () => ALL.list,
   'win-memory':   () => ALL.byGame.memory.filter(r => r.gagne),
@@ -165,7 +168,8 @@ const POOLS = {
 };
 window.drawPool = () => {
   if (!ALL || !DRAW.roue) return;
-  DRAW.pool = POOLS[$('#pool').value]().filter(p => !DRAW.removed.has(p.numero));
+  const deja = new Set($('#dremove').checked ? DRAW.wins.map(w => w.numero) : []);   // déjà tirés : retirés de la roue
+  DRAW.pool = POOLS[$('#pool').value]().filter(p => !deja.has(p.numero));
   DRAW.roue.setItems(DRAW.pool.map(p => p.nom));
   $('#dcount').innerHTML = `<b>${DRAW.pool.length}</b> participant${DRAW.pool.length > 1 ? 's' : ''} sur la roue`;
   $('#drawBtn').disabled = DRAW.pool.length < 1;
@@ -176,14 +180,39 @@ window.drawSpin = async () => {
   $('#drawBtn').disabled = true; $('#pool').disabled = true;
   const i = randInt(DRAW.pool.length), w = DRAW.pool[i];
   await DRAW.roue.spinTo(i, 6500);
-  DRAW.wins.push({ ...w, at: Date.now(), pool: $('#pool').selectedOptions[0].textContent });
+  const win = { nom: w.nom, numero: w.numero, adresse: w.adresse || '', liste: $('#pool').selectedOptions[0].textContent };
+  let saved = true;
+  try { const ref = await addDoc(collection(db, 'tirages'), { ...win, at: serverTimestamp(), par: auth.currentUser?.email || '' }); win.id = ref.id; }
+  catch (ex) { console.error(ex); saved = false; }
+  DRAW.wins.push({ ...win, at: Date.now() });
   $('#dbox').innerHTML = `<small>Gagnant du tirage n°${DRAW.wins.length}</small><h2>${esc(w.nom)}</h2>
-    <p>+223 ${esc(fmt(w.numero))}${w.adresse ? ' · ' + esc(w.adresse) : ''}</p><p class="muted" style="margin-top:14px">Touchez pour fermer</p>`;
+    <p>+223 ${esc(fmt(w.numero))}${w.adresse ? ' · ' + esc(w.adresse) : ''}</p>${saved ? '' : '<p style="color:#ff6b6b;margin-top:10px"><b>Attention : non enregistré</b> (connexion ?). Notez ce gagnant.</p>'}<p class="muted" style="margin-top:14px">Touchez pour fermer</p>`;
   $('#dmodal').classList.add('on');
-  $('#dwin').innerHTML = DRAW.wins.map(x => `<li><b>${esc(x.nom)}</b> — +223 ${esc(fmt(x.numero))}<span>${esc(x.pool)} · ${fmtDate(x.at)}</span></li>`).join('');
-  if ($('#dremove').checked) DRAW.removed.add(w.numero);
+  renderWins();
   $('#pool').disabled = false;
   setTimeout(drawPool, 800);
+};
+function renderWins(){
+  $('#dwin').innerHTML = DRAW.wins.length
+    ? DRAW.wins.map((x, i) => `<li><b>${esc(x.nom)}</b> — +223 ${esc(fmt(x.numero))}${x.id ? `<button class="dx" title="Annuler ce tirage" onclick="drawCancel(${i})">✕</button>` : ''}<span>${esc(x.liste)} · ${fmtDate(x.at)}</span></li>`).join('')
+    : '<li class="muted">Aucun tirage pour le moment.</li>';
+}
+// Annuler un tirage (ex. gagnant injoignable) : il est retiré de l'historique et peut être retiré à nouveau
+window.drawCancel = async i => {
+  const w = DRAW.wins[i];
+  if (!w || !confirm(`Annuler le tirage de ${w.nom} ? Il sera retiré de la liste des gagnants.`)) return;
+  try { await deleteDoc(doc(db, 'tirages', w.id)); DRAW.wins.splice(i, 1); renderWins(); drawPool(); }
+  catch (ex) { alert('Suppression impossible : ' + (ex.code || ex.message)); }
+};
+// Export Excel (CSV) des gagnants tirés
+window.exportWins = () => {
+  const c = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [['N°', 'Nom et prénom', 'Numéro', 'Adresse', 'Liste', 'Date et heure'].map(c).join(';'),
+    ...DRAW.wins.map((w, i) => [i + 1, w.nom, w.numero, w.adresse, w.liste, fmtDate(w.at)].map(c).join(';'))];
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'gagnants-tirage-orange-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 window.drawFull = () => {
   const el = $('#draw');

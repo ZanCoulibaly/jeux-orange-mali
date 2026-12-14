@@ -81,11 +81,12 @@
             <option value="win-roue">Gagnants de la Roue des cadeaux</option>
           </select>
           <div class="dcount" id="dcount"></div>
-          <label class="chk"><input type="checkbox" id="dremove" checked> Retirer le gagnant de la roue après le tirage</label>
+          <label class="chk"><input type="checkbox" id="dremove" checked onchange="drawPool()"> Retirer de la roue les personnes déjà tirées</label>
           <button class="btn ghost" onclick="drawFull()">Plein écran (direct Facebook)</button>
           <h3>Gagnants tirés</h3>
           <ol class="dwin" id="dwin"><li class="muted">Aucun tirage pour le moment.</li></ol>
-          <p class="muted">La liste des gagnants tirés n'est pas enregistrée : notez-la ou faites une capture avant de quitter la page.</p>
+          <button class="btn ghost" onclick="exportWins()">Exporter les gagnants (Excel / CSV)</button>
+          <p class="muted">Chaque gagnant est enregistré automatiquement : la liste reste disponible après fermeture de la page, sur tous vos appareils.</p>
         </div>
       </div>
     </div>
