@@ -3,7 +3,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
-import { getFirestore, collection, getDocs, doc, getDoc, addDoc, deleteDoc, serverTimestamp }
+import { getFirestore, collection, getDocs, doc, getDoc, addDoc, deleteDoc, serverTimestamp, writeBatch }
   from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js';
 
 const app = initializeApp(window.FIREBASE_CONFIG);
@@ -214,6 +214,43 @@ window.exportWins = () => {
   a.download = 'gagnants-tirage-orange-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
+// ---------- Vider la base (inscriptions + parties, et en option les gagnants des tirages) ----------
+const RC = { players: 0, plays: 0 };
+window.$r = () => { $('#rgo').disabled = $('#rconf').value.trim().toUpperCase() !== 'VIDER'; };
+window.openReset = async () => {
+  $('#rconf').value = ''; $('#rtir').checked = false; $('#rerr').style.display = 'none'; $r();
+  $('#rcount').textContent = 'Comptage…'; $('#rmodal').classList.add('on');
+  try {
+    const [ps, gs] = await Promise.all([getDocs(collection(db, 'players')), getDocs(collection(db, 'plays'))]);
+    RC.players = ps.size; RC.plays = gs.size;
+    $('#rcount').textContent = `${ps.size} inscription${ps.size > 1 ? 's' : ''} et ${gs.size} partie${gs.size > 1 ? 's' : ''} seront supprimées.`;
+  } catch { $('#rcount').textContent = ''; }
+  $('#rtirn').textContent = DRAW.wins.length;
+  $('#rconf').focus();
+};
+window.closeReset = () => $('#rmodal').classList.remove('on');
+async function wipe(name){
+  const snap = await getDocs(collection(db, name)); let n = 0;
+  for (let i = 0; i < snap.docs.length; i += 400) {   // par lots (limite Firestore : 500 opérations)
+    const b = writeBatch(db); snap.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); n += Math.min(400, snap.docs.length - i);
+  }
+  return n;
+}
+window.doReset = async () => {
+  if ($('#rconf').value.trim().toUpperCase() !== 'VIDER') return;
+  $('#rgo').disabled = true; $('#rgo').textContent = 'Suppression…';
+  try {
+    const out = [`${await wipe('plays')} partie(s)`, `${await wipe('players')} inscription(s)`];
+    if ($('#rtir').checked) { out.push(`${await wipe('tirages')} gagnant(s) de tirage`); DRAW.wins = []; renderWins(); }
+    closeReset(); await load();
+    $('#dbox').innerHTML = `<small>Base vidée</small><h2>Terminé</h2><p>Supprimé : ${out.join(', ')}.</p><p class="muted" style="margin-top:14px">Touchez pour fermer</p>`;
+    $('#dmodal').classList.add('on');
+  } catch (ex) {
+    console.error(ex);
+    $('#rerr').textContent = 'Suppression impossible : ' + (ex.code || ex.message); $('#rerr').style.display = 'block';
+  } finally { $('#rgo').textContent = 'Vider définitivement'; $r(); }
+};
+
 window.drawFull = () => {
   const el = $('#draw');
   if (document.fullscreenElement) document.exitFullscreen();

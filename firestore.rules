@@ -41,12 +41,14 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       // pas de modification ni de suppression par les joueurs
       allow read: if isAdmin();
+      allow delete: if isAdmin();   // bouton « Vider la base » de la page admin
     }
 
     match /plays/{playId} {
       // un joueur peut vérifier s'il a déjà joué (document précis), seul un admin peut lister
       allow get: if true;
       allow list: if isAdmin();
+      allow delete: if isAdmin();   // bouton « Vider la base » de la page admin
 
       allow create: if request.resource.data.keys().hasOnly(['numero', 'game', 'startedAt', 'finished'])
         && request.resource.data.keys().hasAll(['numero', 'game', 'startedAt', 'finished'])

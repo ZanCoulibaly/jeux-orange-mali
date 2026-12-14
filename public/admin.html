@@ -37,6 +37,7 @@
       <div class="spacer"></div>
       <button class="btn ghost" onclick="load()">Actualiser</button>
       <button class="btn" onclick="exportCsv()">Exporter (Excel / CSV)</button>
+      <button class="btn danger" onclick="openReset()">Vider la base</button>
     </div>
     <div class="kpis">
       <div class="kpi"><small>Inscrits</small><b id="k-ins">–</b></div>
@@ -92,6 +93,25 @@
     </div>
   </section>
 <div class="dmodal" id="dmodal" onclick="this.classList.remove('on')"><div class="dbox" id="dbox"></div></div>
+
+<!-- Vider la base : double confirmation -->
+<div class="dmodal" id="rmodal" onclick="if (event.target === this) closeReset()">
+  <div class="dbox rbox">
+    <h3>Vider la base</h3>
+    <p>Supprime <b>définitivement</b> toutes les inscriptions et toutes les parties (Memory, Puzzle, Roue).
+      Chaque numéro pourra rejouer. Le compte administrateur est conservé.</p>
+    <p class="rcount" id="rcount"></p>
+    <label class="chk"><input type="checkbox" id="rtir"><span>Supprimer aussi les gagnants des tirages au sort (<b id="rtirn">0</b>)</span></label>
+    <p class="rtip">Conseil : <a href="#" onclick="exportCsv();return false">exportez d'abord le classement (Excel)</a>.</p>
+    <label for="rconf">Pour confirmer, tapez <b>VIDER</b></label>
+    <input id="rconf" autocomplete="off" oninput="$r()" placeholder="VIDER">
+    <div class="error" id="rerr"></div>
+    <div class="racts">
+      <button class="btn ghost" onclick="closeReset()">Annuler</button>
+      <button class="btn danger full" id="rgo" onclick="doReset()" disabled>Vider définitivement</button>
+    </div>
+  </div>
+</div>
 </main>
 <script type="module" src="/js/admin.js"></script>
 </body>

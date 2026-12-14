@@ -13,6 +13,18 @@ main{max-width:1200px;margin:0 auto;padding:28px 24px 48px}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#000;font-weight:700;font-size:15px;padding:12px 22px;text-decoration:none}
 .btn:hover{background:#fff}
 .btn.ghost{background:transparent;color:#fff;border:2px solid var(--g3)}.btn.ghost:hover{border-color:#fff}
+.btn.danger{background:transparent;color:#ff6b6b;border:2px solid #8a2b2b}.btn.danger:hover{background:#2a0d0d;border-color:#ff6b6b}
+.btn.danger.full{background:var(--err);color:#fff;border-color:var(--err)}.btn.danger.full:hover{background:#e0452a}
+.dbox.rbox{text-align:left;max-width:480px;border-top-color:var(--err)}
+.rbox h3{font-size:24px;margin-bottom:10px}
+.rbox p{margin-bottom:12px;font-size:14px}
+.rbox .rcount{color:#fff;font-weight:700}
+.rbox .rtip a{color:var(--orange)}
+.rbox label{display:block;font-size:14px;color:var(--g5);margin:6px 0}
+.rbox .chk{display:flex;gap:8px;align-items:center;cursor:pointer;margin-bottom:12px}
+.rbox .chk input{width:18px;height:18px;accent-color:var(--err)}
+.rbox #rconf{margin-top:4px}
+.racts{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.racts .btn{flex:1;justify-content:center}
 .login{max-width:420px;margin:60px auto;background:var(--g1);padding:32px;border-top:6px solid var(--orange)}
 .login h2{font-size:26px}.login p{color:var(--g5);font-size:14px;margin:8px 0 18px;line-height:1.5}
 input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--g3);background:#000;color:#fff;outline:none}
