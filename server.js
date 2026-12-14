@@ -1,9 +1,11 @@
-// Jeux Orange Mali - serveur (Node.js, aucune dépendance)
-// Lancer :  node server.js   puis ouvrir http://localhost:3000
+// Jeux Orange Mali - serveur Node.js
+// Lancer :  npm install  (une fois)  puis  node server.js   et ouvrir http://localhost:3000
+// En ligne : définir DATABASE_URL (base PostgreSQL gratuite, ex. Neon) pour conserver les données.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { openStore } = require('./store');
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
@@ -24,18 +26,9 @@ const GAMES = {
   puzzle: { label: 'Puzzle Image', duration: 60, grid: 3 },    // 3x3 = 9 pièces
 };
 
-// ---------- Base de données JSON ----------
-function loadDb() {
-  try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); }
-  catch { return { players: {}, plays: [] }; }
-}
-let db = loadDb();
-function saveDb() {
-  fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
-  const tmp = DB_FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(db, null, 2));
-  fs.renameSync(tmp, DB_FILE);
-}
+// ---------- Données (voir store.js) ----------
+let db = { players: {}, plays: [] };   // copie en mémoire, chargée au démarrage
+let store = null;
 
 function normalizeNumber(n) {
   let s = String(n || '').replace(/[\s.\-()]/g, '');
@@ -72,20 +65,19 @@ function computeScore(game, won, elapsed, moves) {
 }
 
 // Parties abandonnées (page fermée) : comptées à 0 point une fois le chrono dépassé
-function finalizeExpired() {
-  let changed = false;
+async function finalizeExpired() {
   for (const p of db.plays) {
     const g = GAMES[p.game];
     if (!p.finishedAt && Date.now() - p.startedAt > (g.duration + 10) * 1000) {
-      Object.assign(p, { finishedAt: p.startedAt + g.duration * 1000, won: false, score: 0, elapsed: g.duration, elapsedMs: g.duration * 1000 });
-      changed = true;
+      const upd = { ...p, finishedAt: p.startedAt + g.duration * 1000, won: false, score: 0, elapsed: g.duration, elapsedMs: g.duration * 1000 };
+      await store.savePlay(upd);
+      Object.assign(p, upd);
     }
   }
-  if (changed) saveDb();
 }
 
-function leaderboard(game) {
-  finalizeExpired();
+async function leaderboard(game) {
+  await finalizeExpired();
   return db.plays
     .filter(p => p.game === game && p.finishedAt)
     .sort(ranking)
@@ -151,17 +143,18 @@ const server = http.createServer(async (req, res) => {
       if (adresse.length < 2) return send(res, 400, { error: 'Veuillez saisir votre adresse.' });
       const existing = db.players[numero];
       if (!existing) {
-        db.players[numero] = { nom, numero, adresse, createdAt: Date.now() };
-        saveDb();
+        const pl = { nom, numero, adresse, createdAt: Date.now() };
+        db.players[numero] = pl;
+        try { await store.savePlayer(pl); } catch (e) { delete db.players[numero]; throw e; }
       }
-      return send(res, 200, { player: db.players[numero], played: playedGames(numero), existing: !!existing });
+      return send(res, 200, { player: db.players[numero], played: await playedGames(numero), existing: !!existing });
     }
 
     if (p === '/api/status' && req.method === 'GET') {
       const numero = normalizeNumber(url.searchParams.get('numero'));
       const pl = db.players[numero];
       if (!pl) return send(res, 404, { error: 'Joueur inconnu' });
-      return send(res, 200, { player: pl, played: playedGames(numero) });
+      return send(res, 200, { player: pl, played: await playedGames(numero) });
     }
 
     if (p === '/api/start' && req.method === 'POST') {
@@ -173,8 +166,14 @@ const server = http.createServer(async (req, res) => {
       if (db.plays.some(x => x.numero === numero && x.game === game))
         return send(res, 409, { error: 'Vous avez déjà joué à ce jeu. Une seule participation par numéro.' });
       const token = crypto.randomBytes(16).toString('hex');
-      db.plays.push({ token, numero, game, startedAt: Date.now(), finishedAt: null, won: false, score: 0, elapsed: null, moves: 0 });
-      saveDb();
+      const play = { token, numero, game, startedAt: Date.now(), finishedAt: null, won: false, score: 0, elapsed: null, elapsedMs: null, moves: 0 };
+      db.plays.push(play);   // ajouté en mémoire tout de suite : bloque un 2e essai simultané
+      try { await store.savePlay(play); }
+      catch (e) {
+        db.plays.splice(db.plays.indexOf(play), 1);
+        if (e.code === '23505') return send(res, 409, { error: 'Vous avez déjà joué à ce jeu. Une seule participation par numéro.' });
+        throw e;
+      }
       return send(res, 200, { token, duration: GAMES[game].duration });
     }
 
@@ -191,13 +190,11 @@ const server = http.createServer(async (req, res) => {
       // Garde-fou : une victoire humainement impossible (trop rapide / trop peu de coups) est refusée
       const plausible = play.game === 'memory' ? (elapsed >= 6 && moves >= g.pairs) : (elapsed >= 4 && moves >= 3);
       const won = !!b.won && plausible && elapsed <= g.duration + 2;
-      play.finishedAt = Date.now();
-      play.elapsed = Math.min(elapsed, g.duration);
-      play.elapsedMs = Math.min(elapsedMs, g.duration * 1000);
-      play.moves = moves;
-      play.won = won;
-      play.score = computeScore(play.game, won, play.elapsed, moves);
-      saveDb();
+      const upd = { ...play, finishedAt: Date.now(), elapsed: Math.min(elapsed, g.duration),
+        elapsedMs: Math.min(elapsedMs, g.duration * 1000), moves, won };
+      upd.score = computeScore(play.game, won, upd.elapsed, moves);
+      await store.savePlay(upd);
+      Object.assign(play, upd);
       return send(res, 200, { won, score: play.score, elapsed: chrono(play) });
     }
 
@@ -205,12 +202,13 @@ const server = http.createServer(async (req, res) => {
       if (!isAdmin(req, url)) return send(res, 403, { error: 'Clé administrateur incorrecte.' });
       const game = url.searchParams.get('game');
       if (!GAMES[game]) return send(res, 400, { error: 'Jeu inconnu' });
-      return send(res, 200, { game, rows: leaderboard(game), inscrits: Object.keys(db.players).length });
+      return send(res, 200, { game, rows: await leaderboard(game), inscrits: Object.keys(db.players).length });
     }
 
     if (p === '/api/export' && req.method === 'GET') {
       if (!isAdmin(req, url)) return send(res, 403, { error: 'Accès refusé' });
       const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      await finalizeExpired();
       const lines = [['Jeu', 'Rang', 'Nom et prénom', 'Numéro', 'Adresse', 'Points', 'Gagné', 'Chrono (s)', 'Coups', 'Date'].map(esc).join(';')];
       for (const game of Object.keys(GAMES)) {
         db.plays.filter(x => x.game === game && x.finishedAt)
@@ -291,16 +289,23 @@ function servePage(req, res, game) {
   });
 }
 
-function playedGames(numero) {
-  finalizeExpired();
+async function playedGames(numero) {
+  await finalizeExpired();
   const out = {};
   for (const x of db.plays) if (x.numero === numero) out[x.game] = { score: x.score, won: x.won, finished: !!x.finishedAt };
   return out;
 }
 
-server.listen(PORT, () => {
+openStore({ databaseUrl: process.env.DATABASE_URL, dbFile: DB_FILE }).then(s => {
+  store = s; db = s.db;
+  server.listen(PORT, () => {
+  console.log(`Données : ${s.mode} (${Object.keys(db.players).length} inscrits, ${db.plays.length} parties)`);
   console.log(`Jeux Orange Mali : http://localhost:${PORT}`);
   for (const g of Object.keys(PAGES)) console.log(`  ${GAMES[g].label} : http://localhost:${PORT}${PAGES[g].slug}`);
   // La clé n'est affichée qu'en local (jamais dans les journaux d'un hébergeur)
   console.log(`Export CSV (admin) : /api/export?key=${process.env.ADMIN_KEY ? '<ADMIN_KEY>' : ADMIN_KEY}`);
+  });
+}).catch(e => {
+  console.error("Impossible d'ouvrir la base de données :", e.message);
+  process.exit(1);
 });
