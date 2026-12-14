@@ -300,7 +300,7 @@ function go(v){
 function renderWho(){
   $('#who').innerHTML = ME
     ? `<b>${esc(ME.nom)}</b><span class="wnum">+223 ${esc(ME.numero)} · </span><button onclick="logout()">changer</button>`
-    : `<button onclick="go('register')" style="font-size:14px">S'inscrire</button>`;
+    : '';
 }
 function logout(){ localStorage.removeItem('om_num'); ME = null; PLAYED = {}; renderWho(); go('home'); }
 
