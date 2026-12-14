@@ -1,0 +1,13 @@
+// Cloudflare (site public). Publier : node build.js puis npx wrangler deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jeux-orange-mali",
+  "compatibility_date": "2026-12-08",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "dist",
+    "html_handling": "auto-trailing-slash"
+  }
+}

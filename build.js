@@ -8,14 +8,11 @@ const path = require('path');
 const ROOT = __dirname, PUB = path.join(ROOT, 'public'), DIST = path.join(ROOT, 'dist');
 const DIRS = { memory: 'jeu de memoire card', puzzle: 'jeu Puzzle' };
 
-// Adresse publique du site (pour les aperçus Facebook) : SITE_URL, sinon https://<projet>.web.app
+// Adresse publique du site (liens Facebook et aperçus) : SITE_URL, sinon l'adresse Cloudflare.
+// Le site est servi par Cloudflare (Workers, fichiers statiques : visiteurs illimités) ; Firebase garde la base et la connexion admin.
+const PUBLIC_URL = 'https://jeux-orange-mali.jeux-orange-mali.workers.dev';
 function siteUrl() {
-  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '');
-  try {
-    const id = JSON.parse(fs.readFileSync(path.join(ROOT, '.firebaserc'), 'utf8')).projects.default;
-    if (id && !id.startsWith('demo-')) return `https://${id}.web.app`;
-  } catch {}
-  return 'http://localhost:5000';
+  return (process.env.SITE_URL || PUBLIC_URL).replace(/\/$/, '');
 }
 
 const PAGES = {
@@ -142,6 +139,15 @@ for (const f of fs.readdirSync(DIST).filter(f => f.endsWith('.html'))) {
     .replace(/\n\s+/g, '\n').replace(/\n{2,}/g, '\n');
   fs.writeFileSync(path.join(DIST, f), html);
 }
+
+// 5. En-têtes pour Cloudflare (cache long des fichiers à empreinte, admin non indexée)
+fs.writeFileSync(path.join(DIST, '_headers'), `/s/*
+  Cache-Control: public, max-age=31536000, immutable
+/i/*
+  Cache-Control: public, max-age=31536000, immutable
+/admin
+  X-Robots-Tag: noindex, nofollow
+`);
 
 console.log(`Site prêt dans dist/ (adresse : ${base}) — ${Object.keys(RENAMED).length} fichiers renommés${esbuild ? ', code compressé' : ''}`);
 for (const pg of Object.values(PAGES)) console.log(`  ${base}${pg.slug}`);

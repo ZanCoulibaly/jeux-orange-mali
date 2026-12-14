@@ -8,7 +8,8 @@
     "trailingSlash": false,
     "ignore": [
       "firebase.json",
-      "**/.*"
+      "**/.*",
+      "_headers"
     ],
     "headers": [
       {
@@ -46,6 +47,28 @@
             "value": "noindex"
           }
         ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "https://jeux-orange-mali.jeux-orange-mali.workers.dev/",
+        "type": 302
+      },
+      {
+        "source": "/jeu-memoire",
+        "destination": "https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-memoire",
+        "type": 302
+      },
+      {
+        "source": "/jeu-puzzle",
+        "destination": "https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-puzzle",
+        "type": 302
+      },
+      {
+        "source": "/jeu-roue",
+        "destination": "https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-roue",
+        "type": 302
       }
     ]
   },

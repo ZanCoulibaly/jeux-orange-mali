@@ -1,7 +1,18 @@
-# Mise en ligne gratuite des Jeux Orange Mali (Firebase, offre Spark)
+# Mise en ligne gratuite des Jeux Orange Mali (Cloudflare + Firebase)
 
-Le site est hébergé sur **Firebase Hosting** et les inscriptions / parties sont enregistrées dans **Firestore**.
-Tout tient dans l'offre gratuite **Spark** : aucune carte bancaire, pas de serveur, le site ne s'endort jamais.
+**Adresse publique : https://jeux-orange-mali.jeux-orange-mali.workers.dev**
+
+- Les pages, images et jeux sont servis par **Cloudflare** (Workers, fichiers statiques) : gratuit, **visiteurs illimités**.
+  Configuration : `wrangler.jsonc` (dossier publié : `dist/`, en-têtes de cache : `dist/_headers` généré par `build.js`).
+- Les inscriptions / parties sont dans **Firebase Firestore** et la connexion admin dans **Firebase Auth**
+  (offre gratuite Spark, aucune carte bancaire).
+- L'ancienne adresse `https://jeux-orange-mali.web.app` reste active : ses pages de jeux redirigent vers Cloudflare
+  (`redirects` dans `firebase.json`), et `/admin` y fonctionne toujours.
+- Pour une nouvelle adresse (autre domaine) : changer `PUBLIC_URL` dans `build.js` et l'ajouter aux
+  « Domaines autorisés » de Firebase Authentication (console Firebase > Authentication > Paramètres).
+
+**Publier une modification :** `node build.js`, puis `npx wrangler deploy` (Cloudflare) et
+`firebase deploy --only hosting,firestore:rules --account digitalmalikonews@gmail.com` (règles + redirections).
 
 La sécurité anti-fraude est assurée par les **règles Firestore** (`firestore.rules`) :
 - une seule partie par numéro et par jeu (l'identifiant de la partie est `numéro_jeu`) ;
@@ -53,9 +64,9 @@ Un compte qui n'est pas dans `admins` ne voit rien, même connecté.
 ## Liens à publier sur Facebook (un par un)
 | Jeu | Lien |
 |---|---|
-| Memory Cards | `https://<votre-adresse>/jeu-memoire` |
-| Puzzle Image | `https://<votre-adresse>/jeu-puzzle` |
-| Roue des cadeaux | `https://<votre-adresse>/jeu-roue` |
+| Memory Cards | `https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-memoire` |
+| Puzzle Image | `https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-puzzle` |
+| Roue des cadeaux | `https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-roue` |
 
 Lots et chances de la roue : `public/js/regles.js` (section `roue`). À fixer **avant** la publication du lien : les lots déjà obtenus sont recalculés à partir de cette liste.
 Tirage au sort : page `/admin`, onglet « Tirage au sort ».
@@ -65,8 +76,9 @@ Les joueurs ne voient que leur propre score. Le classement complet (nom, numéro
 date et heure) est sur `https://<votre-adresse>/admin`, triable par points, chrono ou date et heure.
 Le bouton **Exporter (Excel / CSV)** télécharge la liste complète des deux jeux.
 
-## Limites de l'offre gratuite (Spark)
-Par jour : 50 000 lectures et 20 000 écritures Firestore, 360 Mo de transfert Hosting.
+## Limites des offres gratuites
+Site (Cloudflare) : pas de limite de visiteurs pour les pages et images.
+Base (Firebase Spark), par jour : 50 000 lectures et 20 000 écritures Firestore.
 Une participation coûte environ 4 écritures et 5 lectures : cela laisse de la marge pour plusieurs milliers
 de joueurs par jour. Chaque ouverture de la page admin lit toutes les parties : évitez de l'actualiser en boucle.
 Si une limite est atteinte, le service s'arrête jusqu'au lendemain (aucun frais n'est facturé).
