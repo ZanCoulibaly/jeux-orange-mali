@@ -1,16 +1,14 @@
 {
   "name": "jeux-orange-mali",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Jeux Memory Cards et Puzzle Image Orange Mali",
-  "main": "server.js",
+  "description": "Jeux Memory Cards et Puzzle Image Orange Mali (Firebase Hosting + Firestore, offre gratuite)",
   "scripts": {
-    "start": "node server.js"
+    "build": "node build.js",
+    "local": "node build.js && npx -y firebase-tools@13.35.1 emulators:start --project demo-jeux-orange --import=./emulator-data --export-on-exit",
+    "deploy": "firebase deploy --only hosting,firestore:rules"
   },
   "engines": {
     "node": ">=18"
-  },
-  "dependencies": {
-    "pg": "^8.23.1"
   }
 }

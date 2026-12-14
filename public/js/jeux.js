@@ -1,0 +1,210 @@
+// Pages de jeux : navigation, inscription, chrono, Memory Cards et Puzzle Image.
+// Les données passent par window.DATA (js/data.js) ; les règles et points par js/regles.js.
+
+const $ = s => document.querySelector(s);
+// window.DATA (js/data.js, Firebase) est chargé en module : on attend qu'il soit prêt
+const dataReady = new Promise(r => window.DATA ? r() : addEventListener('data-ready', r, { once: true }));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const SINGLE = window.SINGLE || null;   // 'memory' ou 'puzzle' quand on arrive par le lien d'un jeu
+let CFG = null, ME = null, PLAYED = {}, pendingGame = null;
+const G = { game:null, token:null, timer:null, left:0, moves:0, over:false };
+
+// ---------- Navigation ----------
+function go(v){
+  if (G.token && !G.over && v !== 'game' && !confirm('Quitter la partie ? Votre participation sera perdue.')) return;
+  if (G.token && !G.over && v !== 'game') endGame(false);
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === v));
+  if (v === 'home') renderHome();
+  scrollTo(0, 0);
+}
+
+function renderWho(){
+  $('#who').innerHTML = ME
+    ? `<b>${esc(ME.nom)}</b><span class="wnum">+223 ${esc(ME.numero)} · </span><button onclick="logout()">changer</button>`
+    : '';
+}
+function logout(){ localStorage.removeItem('om_me'); ME = null; PLAYED = {}; renderWho(); go('home'); }
+
+function renderHome(){
+  for (const g of ['memory','puzzle']) {
+    const p = PLAYED[g], el = $('#act-' + g);
+    if (!el) continue;   // sur le lien d'un seul jeu, la carte de l'autre jeu est retirée
+    if (p && p.finished) el.innerHTML = `<div class="done">Déjà joué — <span>${p.score} pts</span> ${p.won ? '' : '(temps écoulé)'}</div>`;
+    else if (p) el.innerHTML = `<div class="done">Participation utilisée (partie interrompue)</div>`;
+    else el.innerHTML = `<button class="btn" onclick="play('${g}')">Jouer maintenant</button>`;
+    // Page d'accueil générale : afficher le lien à partager de chaque jeu
+    if (!SINGLE && window.LINKS) el.innerHTML += `<div class="glink">Lien à partager : <a href="${LINKS[g]}">${location.origin}${LINKS[g]}</a></div>`;
+  }
+}
+
+// ---------- Inscription ----------
+$('#regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#regErr'); err.classList.remove('on');
+  try {
+    const r = await DATA.register({ nom: $('#f-nom').value, numero: $('#f-num').value, adresse: $('#f-adr').value });
+    ME = r.player; PLAYED = r.played; localStorage.setItem('om_me', JSON.stringify(ME)); renderWho();
+    if (pendingGame && !PLAYED[pendingGame]) { const g = pendingGame; pendingGame = null; play(g); }
+    else go('home');
+  } catch (ex) { err.textContent = ex.message; err.classList.add('on'); }
+});
+
+function play(game){
+  if (!ME) { pendingGame = game; return go('register'); }
+  if (PLAYED[game]) return go('home');
+  G.game = game; G.token = null; G.over = false;
+  const g = CFG.games[game];
+  const rules = game === 'memory'
+    ? [`Retrouvez les <b>${g.pairs} paires</b> de cartes.`, `Vous avez <b>${g.duration} secondes</b>.`, 'Points : 1000 + 10 par seconde restante, −10 par coup en trop.', 'Si le chrono se termine avant la fin : 0 point.']
+    : ['Touchez deux pièces pour les <b>échanger</b> (ou glissez-déposez).', `Reconstituez l’image en <b>${g.duration} secondes</b>.`, 'Points : 1000 + 10 par seconde restante, −3 par échange.', 'Si le chrono se termine avant la fin : 0 point.'];
+  $('#gameIntro').style.display = '';
+  $('#gameArea').style.display = 'none';
+  $('#gameIntro').innerHTML = `<h2>${g.label}</h2><ul>${rules.map(r => `<li>${r}</li>`).join('')}</ul>
+    <div class="warn">⚠ Une seule participation : dès que vous cliquez sur « Commencer », votre essai est utilisé.</div>
+    <button class="btn" id="startBtn">Commencer</button> <button class="btn ghost" onclick="go('home')">Retour</button>`;
+  $('#startBtn').onclick = startGame;
+  go('game');
+}
+
+async function startGame(){
+  $('#startBtn').disabled = true;
+  try {
+    const r = await DATA.start(ME.numero, G.game);
+    G.token = r.token; G.left = r.duration; G.duration = r.duration; G.moves = 0; G.over = false;
+    PLAYED[G.game] = { finished:false };
+  } catch (ex) {
+    alert(ex.message);
+    if (/déjà joué/.test(ex.message)) { try { PLAYED = await DATA.status(ME.numero); } catch {} return go('home'); }
+    $('#startBtn').disabled = false; return;
+  }
+  $('#gameIntro').style.display = 'none';
+  $('#gameArea').style.display = '';
+  $('#gTitle').textContent = CFG.games[G.game].label;
+  $('#gMoves').textContent = 0;
+  G.game === 'memory' ? initMemory() : initPuzzle();
+  tick();
+  G.timer = setInterval(() => { G.left--; tick(); if (G.left <= 0) endGame(false); }, 1000);
+}
+function tick(){
+  $('#gTime').textContent = Math.max(0, G.left) + 's';
+  $('#gBar').style.width = (Math.max(0, G.left) / G.duration * 100) + '%';
+  $('#gTimeBox').classList.toggle('low', G.left <= 10);
+}
+function addMove(){ G.moves++; $('#gMoves').textContent = G.moves; }
+
+async function endGame(won){
+  if (G.over) return; G.over = true; clearInterval(G.timer);
+  let r;
+  try { r = await DATA.finish(G.token, won, G.moves); }
+  catch (ex) { r = { won:false, score:0, error: ex.message }; }
+  PLAYED[G.game] = { finished:true, score:r.score, won:r.won };
+  const gameName = G.game; G.token = null;
+  $('#mbox').innerHTML = r.won
+    ? `<h2>Bravo ${esc(ME.nom.split(' ')[0])} !</h2><div class="pts">${r.score}</div><p>points gagnés en ${r.elapsed} s et ${G.moves} coups.<br>Votre score est enregistré. Les gagnants seront contactés par Orange Mali.</p>`
+    : `<h2>Temps écoulé</h2><div class="pts" style="color:var(--g4)">0</div><p>${r.error ? esc(r.error) : 'Le chrono s’est terminé avant la fin du jeu. Merci pour votre participation !'}</p>`;
+  const shareUrl = window.SHARE_URL || (window.LINKS ? location.origin + LINKS[gameName] : location.href);
+  $('#mbox').innerHTML += `<div class="acts"><a class="btn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}">Partager sur Facebook</a>
+    <button class="btn ghost" onclick="closeModal('home')">Accueil</button></div>`;
+  setTimeout(() => $('#modal').classList.add('on'), won ? 500 : 100);
+}
+function closeModal(v){ $('#modal').classList.remove('on'); go(v); }
+
+// ---------- Memory ----------
+function initMemory(){
+  const imgs = shuffle([...CFG.memoryImages]).slice(0, CFG.games.memory.pairs);
+  const deck = shuffle([...imgs, ...imgs].map((src, i) => ({ src, id: imgs.indexOf(src) })));
+  $('#gProgLbl').textContent = 'Paires'; $('#gProg').textContent = '0/' + imgs.length;
+  const b = $('#board'); b.className = 'mgrid'; b.innerHTML = '';
+  let open = [], lock = false, found = 0;
+  deck.forEach(c => {
+    const el = document.createElement('button');
+    el.className = 'card';
+    el.innerHTML = `<div class="in"><div class="b"><span>orange</span></div><div class="f"><img src="${c.src}" alt="" draggable="false"></div></div>`;
+    el.onclick = () => {
+      if (lock || G.over || el.classList.contains('flip') || el.classList.contains('ok')) return;
+      el.classList.add('flip'); open.push({ el, c });
+      if (open.length < 2) return;
+      addMove();
+      const [a, z] = open; open = [];
+      if (a.c.id === z.c.id) {
+        a.el.classList.add('ok'); z.el.classList.add('ok');
+        found++; $('#gProg').textContent = found + '/' + imgs.length;
+        if (found === imgs.length) endGame(true);
+      } else {
+        lock = true;
+        setTimeout(() => { a.el.classList.remove('flip'); z.el.classList.remove('flip'); lock = false; }, 800);
+      }
+    };
+    b.appendChild(el);
+  });
+}
+
+// ---------- Puzzle ----------
+function initPuzzle(){
+  const N = CFG.games.puzzle.grid, src = CFG.puzzleImages[Math.floor(Math.random() * CFG.puzzleImages.length)];
+  const b = $('#board'); b.className = '';
+  b.innerHTML = `<div class="pwrap"><div class="pboard" id="pb"></div><div class="ref"><img src="${src}" alt="Modèle"><p>Modèle à reconstituer. Touchez une pièce puis une autre pour les échanger.</p></div></div>`;
+  const pb = $('#pb');
+  pb.style.gridTemplateColumns = `repeat(${N},1fr)`;
+  let order; do { order = shuffle([...Array(N * N).keys()]); } while (order.filter((v, i) => v === i).length > 1); // au plus 1 pièce déjà en place
+  let sel = null, dragFrom = null;
+  const img = new Image();
+  img.onload = () => { pb.style.aspectRatio = img.naturalWidth + '/' + img.naturalHeight; };
+  img.src = src;
+  const count = () => { const g = order.filter((v, i) => v === i).length; $('#gProg').textContent = g + '/' + N * N; return g; };
+  $('#gProgLbl').textContent = 'Pièces';
+  function render(){
+    pb.innerHTML = '';
+    order.forEach((piece, pos) => {
+      const t = document.createElement('div');
+      t.className = 'tile' + (piece === pos ? ' good' : '') + (sel === pos ? ' sel' : '');
+      t.style.backgroundImage = `url("${src}")`;
+      t.style.backgroundSize = `${N * 100}% ${N * 100}%`;
+      t.style.backgroundPosition = `${(piece % N) / (N - 1) * 100}% ${Math.floor(piece / N) / (N - 1) * 100}%`;
+      t.draggable = true;
+      t.onclick = () => {
+        if (G.over) return;
+        if (sel === null) { sel = pos; return render(); }
+        if (sel !== pos) swap(sel, pos);
+        sel = null; render();
+      };
+      t.ondragstart = () => { dragFrom = pos; t.classList.add('drag'); };
+      t.ondragend = () => t.classList.remove('drag');
+      t.ondragover = e => e.preventDefault();
+      t.ondrop = e => { e.preventDefault(); if (dragFrom !== null && dragFrom !== pos && !G.over) { swap(dragFrom, pos); sel = null; render(); } dragFrom = null; };
+      pb.appendChild(t);
+    });
+  }
+  function swap(a, z){
+    [order[a], order[z]] = [order[z], order[a]]; addMove();
+    if (count() === N * N) { render(); endGame(true); }
+  }
+  count(); render();
+}
+
+// ---------- Démarrage ----------
+window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preventDefault(); e.returnValue = ''; } });
+
+(async function init(){
+  CFG = { games: GAMES, memoryImages: IMAGES.memory, puzzleImages: IMAGES.puzzle };
+  $('#dur-memory').textContent = CFG.games.memory.duration + ' s';
+  $('#dur-puzzle').textContent = CFG.games.puzzle.duration + ' s';
+  $('#n-memory').textContent = CFG.games.memory.pairs;
+  $('#n-puzzle').textContent = CFG.games.puzzle.grid ** 2;
+  $('#thumb-memory').innerHTML += CFG.memoryImages.slice(0, 4).map(s => `<img src="${s}" alt="">`).join('');
+  if (CFG.puzzleImages[0]) $('#thumb-puzzle').style.backgroundImage = `url("${CFG.puzzleImages[0]}")`;
+  if (SINGLE) {
+    const other = SINGLE === 'memory' ? 'puzzle' : 'memory';
+    $('#card-' + other).remove();
+    $('#games').classList.add('single');
+    $('#heroIntro').textContent = 'Un défi Orange Mali vous attend.';
+    $('#card-' + SINGLE + ' .tag').textContent = CFG.games[SINGLE].label;
+  }
+  await dataReady;
+  try { ME = JSON.parse(localStorage.getItem('om_me') || 'null'); } catch { ME = null; }
+  if (ME) { try { PLAYED = await DATA.status(ME.numero); } catch { /* hors ligne : on réessaiera au clic */ } }
+  renderWho(); go('home');
+})();

@@ -1,0 +1,75 @@
+rules_version = '2';
+
+// Règles de sécurité Firestore : elles remplacent le serveur (offre gratuite, sans Cloud Functions).
+//  - players/{numero}        : inscription (création uniquement, lecture réservée aux admins)
+//  - plays/{numero}_{jeu}    : UNE partie par numéro et par jeu (l'identifiant du document l'impose)
+//                              heures de début et de fin données par Firebase (request.time), pas par le téléphone
+//  - admins/{uid}            : comptes administrateurs (créés à la main dans la console Firebase)
+// ⚠ Durées et minimums à garder identiques à public/js/regles.js
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function durationMs(game) {
+      return game == 'memory' ? 60000 : 60000;
+    }
+
+    // Victoire possible seulement avant la fin du chrono (+2 s de tolérance réseau)
+    // et pas « trop belle pour être vraie » (trop rapide ou trop peu de coups).
+    function victoireValide(game, ms, moves) {
+      return ms <= durationMs(game) + 2000
+        && (game == 'memory' ? (ms >= 6000 && moves >= 8) : (ms >= 4000 && moves >= 3));
+    }
+
+    match /players/{numero} {
+      allow create: if numero.matches('(7[0-9]|8[2-4]|9[0-4])[0-9]{6}')
+        && request.resource.data.keys().hasOnly(['nom', 'numero', 'adresse', 'createdAt'])
+        && request.resource.data.keys().hasAll(['nom', 'numero', 'adresse', 'createdAt'])
+        && request.resource.data.numero == numero
+        && request.resource.data.nom is string
+        && request.resource.data.nom.size() >= 3 && request.resource.data.nom.size() <= 80
+        && request.resource.data.adresse is string
+        && request.resource.data.adresse.size() >= 2 && request.resource.data.adresse.size() <= 160
+        && request.resource.data.createdAt == request.time;
+      // pas de modification ni de suppression par les joueurs
+      allow read: if isAdmin();
+    }
+
+    match /plays/{playId} {
+      // un joueur peut vérifier s'il a déjà joué (document précis), seul un admin peut lister
+      allow get: if true;
+      allow list: if isAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly(['numero', 'game', 'startedAt', 'finished'])
+        && request.resource.data.keys().hasAll(['numero', 'game', 'startedAt', 'finished'])
+        && request.resource.data.game in ['memory', 'puzzle']
+        && playId == request.resource.data.numero + '_' + request.resource.data.game
+        && exists(/databases/$(database)/documents/players/$(request.resource.data.numero))
+        && request.resource.data.startedAt == request.time
+        && request.resource.data.finished == false;
+
+      // une seule mise à jour : la fin de partie
+      allow update: if resource.data.finished == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['finished', 'finishedAt', 'won', 'moves'])
+        && request.resource.data.keys().hasAll(['finished', 'finishedAt', 'won', 'moves'])
+        && request.resource.data.finished == true
+        && request.resource.data.finishedAt == request.time
+        && request.resource.data.won is bool
+        && request.resource.data.moves is int
+        && request.resource.data.moves >= 0 && request.resource.data.moves <= 100000
+        && (request.resource.data.won == false
+            || victoireValide(resource.data.game,
+                              request.time.toMillis() - resource.data.startedAt.toMillis(),
+                              request.resource.data.moves));
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

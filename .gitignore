@@ -1,3 +1,7 @@
+dist/
 data/
+emulator-data/
 node_modules/
 *.tmp
+*-debug.log
+.firebase/

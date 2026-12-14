@@ -1,0 +1,58 @@
+/* Styles de la page d'administration (/admin) */
+:root{--orange:#FF7900;--g1:#1e1e1e;--g2:#333;--g3:#595959;--g4:#8f8f8f;--g5:#ddd;--err:#CD3C14;--ok:#32C832;--font:"Helvetica Neue",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#000;color:#fff;min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:0}
+header{display:flex;align-items:center;gap:14px;padding:12px 24px;border-bottom:1px solid var(--g2)}
+.logo{width:46px;height:46px;overflow:hidden;position:relative;flex-shrink:0}
+.logo img{position:absolute;width:182%;height:182%;left:-41%;top:-41%}
+header h1{font-size:18px}header h1 em{font-style:normal;color:var(--orange)}
+.spacer{flex:1}
+.lnk{background:none;color:var(--orange);text-decoration:underline;font-size:13px}
+main{max-width:1200px;margin:0 auto;padding:28px 24px 48px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--orange);color:#000;font-weight:700;font-size:15px;padding:12px 22px;text-decoration:none}
+.btn:hover{background:#fff}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--g3)}.btn.ghost:hover{border-color:#fff}
+.login{max-width:420px;margin:60px auto;background:var(--g1);padding:32px;border-top:6px solid var(--orange)}
+.login h2{font-size:26px}.login p{color:var(--g5);font-size:14px;margin:8px 0 18px;line-height:1.5}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--g3);background:#000;color:#fff;outline:none}
+input:focus{border-color:var(--orange)}
+.login .btn{width:100%;justify-content:center;margin-top:16px}
+.login input+input{margin-top:10px}
+.who{font-size:13px;color:var(--g4);margin-right:10px}
+.error{background:var(--err);padding:10px 14px;margin-top:14px;font-weight:700;font-size:14px;display:none}
+.top{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.top h2{font-size:34px;letter-spacing:-1px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.kpi{background:var(--g1);padding:14px 16px;border-left:4px solid var(--orange)}
+.kpi small{display:block;font-size:12px;color:var(--g4);text-transform:uppercase;letter-spacing:.5px}
+.kpi b{font-size:28px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;border-bottom:1px solid var(--g2);margin-bottom:8px}
+.tabs button{background:none;color:var(--g4);font-weight:700;font-size:16px;padding:12px 20px;border-bottom:4px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:#fff;border-color:var(--orange)}
+.tools{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.search{max-width:320px}
+select{font:inherit;font-size:15px;padding:12px 14px;border:2px solid var(--g3);background:#000;color:#fff;outline:none;max-width:100%}
+select:focus{border-color:var(--orange)}
+th.s{cursor:pointer;user-select:none}th.s:hover{color:#fff}
+th.s.on{color:var(--orange)}
+th.s i{font-style:normal;margin-left:4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--g4);padding:10px;border-bottom:2px solid var(--g2);white-space:nowrap}
+td{padding:12px 10px;border-bottom:1px solid var(--g2);vertical-align:middle}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.pts{font-weight:700;color:var(--orange);font-size:16px}
+.rk{display:inline-flex;width:30px;height:30px;align-items:center;justify-content:center;font-weight:700;background:var(--g2)}
+tr.r1 .rk{background:var(--orange);color:#000}tr.r2 .rk{background:#fff;color:#000}tr.r3 .rk{background:var(--g4);color:#000}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap}
+.tag.ok{background:rgba(50,200,50,.15);color:var(--ok)}.tag.ko{background:var(--g2);color:var(--g4)}
+.muted{color:var(--g4);font-size:12px}
+.empty{text-align:center;color:var(--g4);padding:48px 0}
+@media (max-width:700px){
+  header{padding:10px 14px}header h1{font-size:15px}
+  main{padding:20px 14px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top h2{font-size:26px}
+  .tabs button{flex:1;font-size:14px;padding:12px 8px}
+}
