@@ -105,7 +105,7 @@
   .intro .warn{font-size:13px;color:var(--orange);font-weight:700;margin-bottom:20px}
 
   /* ---------- Memory ---------- */
-  .mgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;width:100%;max-width:min(760px,(100dvh - 230px) * 1.25);margin:0 auto}
+  .mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:min(620px,100dvh - 230px);margin:0 auto}
   .card{aspect-ratio:1;perspective:800px;cursor:pointer;background:none;padding:0}
   .card .in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
   .card.flip .in,.card.ok .in{transform:rotateY(180deg)}
@@ -161,8 +161,8 @@
     .reg,.intro{padding:24px 18px}
     .intro h2{font-size:26px}
     .intro .btn{width:100%;margin-top:8px}
-    /* memory : 4 colonnes x 5 lignes */
-    .mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:min(760px,(100dvh - 200px) * .8)}
+    /* memory : 4 colonnes x 4 lignes */
+    .mgrid{gap:8px;max-width:min(620px,100dvh - 200px)}
     .card .b span{font-size:11px}
     .card .f{padding:10%}
     .pboard{max-width:min(620px,100dvh - 300px)}
@@ -217,7 +217,7 @@
         <div class="body">
           <h3>Memory Cards</h3>
           <p>Retournez les cartes et retrouvez les paires des services Orange Mali. Chaque coup compte !</p>
-          <div class="meta"><span>Chrono <b id="dur-memory">90 s</b></span><span><b>10</b> paires</span></div>
+          <div class="meta"><span>Chrono <b id="dur-memory">60 s</b></span><span><b id="n-memory">8</b> paires</span></div>
           <div id="act-memory"></div>
         </div>
       </article>
@@ -226,7 +226,7 @@
         <div class="body">
           <h3>Puzzle Image</h3>
           <p>Reconstituez le visuel Orange en échangeant les pièces. Touchez deux pièces pour les permuter.</p>
-          <div class="meta"><span>Chrono <b id="dur-puzzle">120 s</b></span><span><b>16</b> pièces</span></div>
+          <div class="meta"><span>Chrono <b id="dur-puzzle">60 s</b></span><span><b id="n-puzzle">9</b> pièces</span></div>
           <div id="act-puzzle"></div>
         </div>
       </article>
@@ -333,7 +333,7 @@ function play(game){
   G.game = game; G.token = null; G.over = false;
   const g = CFG.games[game];
   const rules = game === 'memory'
-    ? ['Retrouvez les <b>10 paires</b> de cartes.', `Vous avez <b>${g.duration} secondes</b>.`, 'Points : 1000 + 10 par seconde restante, −10 par coup en trop.', 'Si le chrono se termine avant la fin : 0 point.']
+    ? [`Retrouvez les <b>${g.pairs} paires</b> de cartes.`, `Vous avez <b>${g.duration} secondes</b>.`, 'Points : 1000 + 10 par seconde restante, −10 par coup en trop.', 'Si le chrono se termine avant la fin : 0 point.']
     : ['Touchez deux pièces pour les <b>échanger</b> (ou glissez-déposez).', `Reconstituez l’image en <b>${g.duration} secondes</b>.`, 'Points : 1000 + 10 par seconde restante, −3 par échange.', 'Si le chrono se termine avant la fin : 0 point.'];
   $('#gameIntro').style.display = '';
   $('#gameArea').style.display = 'none';
@@ -463,6 +463,8 @@ window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preve
   CFG = await api('/api/config');
   $('#dur-memory').textContent = CFG.games.memory.duration + ' s';
   $('#dur-puzzle').textContent = CFG.games.puzzle.duration + ' s';
+  $('#n-memory').textContent = CFG.games.memory.pairs;
+  $('#n-puzzle').textContent = CFG.games.puzzle.grid ** 2;
   $('#thumb-memory').innerHTML += CFG.memoryImages.slice(0, 4).map(s => `<img src="${s}" alt="">`).join('');
   if (CFG.puzzleImages[0]) $('#thumb-puzzle').style.backgroundImage = `url("${CFG.puzzleImages[0]}")`;
   if (SINGLE) {

@@ -20,8 +20,8 @@ const DIRS = {
 };
 
 const GAMES = {
-  memory: { label: 'Memory Cards', duration: 90, pairs: 10 },
-  puzzle: { label: 'Puzzle Image', duration: 120, grid: 4 },
+  memory: { label: 'Memory Cards', duration: 60, pairs: 8 },   // 8 paires = 16 cartes (grille 4x4)
+  puzzle: { label: 'Puzzle Image', duration: 60, grid: 3 },    // 3x3 = 9 pièces
 };
 
 // ---------- Base de données JSON ----------
@@ -184,7 +184,7 @@ const server = http.createServer(async (req, res) => {
       // Victoire valable seulement avant la fin du chrono (2 s de tolérance réseau)
       const moves = Math.max(0, parseInt(b.moves, 10) || 0);
       // Garde-fou : une victoire humainement impossible (trop rapide / trop peu de coups) est refusée
-      const plausible = play.game === 'memory' ? (elapsed >= 8 && moves >= g.pairs) : (elapsed >= 8 && moves >= 6);
+      const plausible = play.game === 'memory' ? (elapsed >= 6 && moves >= g.pairs) : (elapsed >= 4 && moves >= 3);
       const won = !!b.won && plausible && elapsed <= g.duration + 2;
       play.finishedAt = Date.now();
       play.elapsed = Math.min(elapsed, g.duration);
@@ -245,14 +245,14 @@ const PAGES = {
   memory: {
     slug: '/jeu-memoire',
     title: 'Jeu Memory Cards – Orange Mali',
-    desc: 'Retrouvez les 10 paires des services Orange Mali avant la fin du chrono et grimpez au classement !',
+    desc: 'Retrouvez les paires des services Orange Mali en moins de 60 secondes et gagnez un maximum de points !',
     share: 'partage-memoire.jpg',
     fallback: () => '/logo.jpg',
   },
   puzzle: {
     slug: '/jeu-puzzle',
     title: 'Jeu Puzzle Image – Orange Mali',
-    desc: 'Reconstituez le visuel Orange Mali avant la fin du chrono et gagnez un maximum de points !',
+    desc: 'Reconstituez le visuel Orange Mali en moins de 60 secondes et gagnez un maximum de points !',
     share: 'partage-puzzle.jpg',
     fallback: () => { const i = listImages(DIRS.puzzle)[0]; return i ? '/assets/puzzle/' + encodeURIComponent(i) : '/logo.jpg'; },
   },
