@@ -21,7 +21,7 @@ header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:
 header h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
 header h1 em{font-style:normal;color:var(--orange)}
 .spacer{flex:1}
-.who{font-size:13px;color:var(--g5);line-height:1.25;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.who{font-size:13px;color:var(--g5);line-height:1.25;min-width:0;margin-left:18px;display:flex;flex-direction:column;align-items:center;gap:2px}
 .who:empty{display:none}
 .who .uico{width:26px;height:26px;border-radius:50%;background:var(--orange);color:#000;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .who .uico svg{width:21px;height:21px;display:block}
