@@ -9,7 +9,8 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "_headers"
+      "_headers",
+      "_redirects"
     ],
     "headers": [
       {
@@ -52,22 +53,37 @@
     "redirects": [
       {
         "source": "/",
-        "destination": "https://jeux-orange-mali.jeux-orange-mali.workers.dev/",
+        "destination": "https://orangemali.pages.dev/",
         "type": 302
       },
       {
         "source": "/jeu-memoire",
-        "destination": "https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-memoire",
+        "destination": "https://orangemali.pages.dev/memoire",
         "type": 302
       },
       {
         "source": "/jeu-puzzle",
-        "destination": "https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-puzzle",
+        "destination": "https://orangemali.pages.dev/puzzle",
         "type": 302
       },
       {
         "source": "/jeu-roue",
-        "destination": "https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-roue",
+        "destination": "https://orangemali.pages.dev/roue",
+        "type": 302
+      },
+      {
+        "source": "/memoire",
+        "destination": "https://orangemali.pages.dev/memoire",
+        "type": 302
+      },
+      {
+        "source": "/puzzle",
+        "destination": "https://orangemali.pages.dev/puzzle",
+        "type": 302
+      },
+      {
+        "source": "/roue",
+        "destination": "https://orangemali.pages.dev/roue",
         "type": 302
       }
     ]

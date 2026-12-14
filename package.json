@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node build.js",
     "local": "node build.js && npx -y firebase-tools@13.35.1 emulators:start --project jeux-orange-mali --import=./emulator-data --export-on-exit",
-    "deploy": "node build.js && wrangler deploy && firebase deploy --only hosting,firestore:rules"
+    "deploy": "node build.js && wrangler pages deploy && firebase deploy --only hosting,firestore:rules"
   },
   "engines": {
     "node": ">=18"

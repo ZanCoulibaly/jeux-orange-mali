@@ -1,5 +1,5 @@
 // Prépare le site à publier sur Firebase Hosting dans le dossier dist/ :
-//  - une page par jeu (/jeu-memoire, /jeu-puzzle, /jeu-roue) avec son aperçu Facebook, plus l'accueil et /admin
+//  - une page par jeu (/memoire, /puzzle, /roue) avec son aperçu Facebook, plus l'accueil et /admin
 //  - la liste des images des dossiers « jeu de memoire card » et « jeu Puzzle »
 // Lancé automatiquement par « firebase deploy ». Manuellement : node build.js
 const fs = require('fs');
@@ -9,27 +9,27 @@ const ROOT = __dirname, PUB = path.join(ROOT, 'public'), DIST = path.join(ROOT, 
 const DIRS = { memory: 'jeu de memoire card', puzzle: 'jeu Puzzle' };
 
 // Adresse publique du site (liens Facebook et aperçus) : SITE_URL, sinon l'adresse Cloudflare.
-// Le site est servi par Cloudflare (Workers, fichiers statiques : visiteurs illimités) ; Firebase garde la base et la connexion admin.
-const PUBLIC_URL = 'https://jeux-orange-mali.jeux-orange-mali.workers.dev';
+// Le site est servi par Cloudflare (Cloudflare Pages : visiteurs illimités) ; Firebase garde la base et la connexion admin.
+const PUBLIC_URL = 'https://orangemali.pages.dev';
 function siteUrl() {
   return (process.env.SITE_URL || PUBLIC_URL).replace(/\/$/, '');
 }
 
 const PAGES = {
   memory: {
-    file: 'jeu-memoire.html', slug: '/jeu-memoire',
+    file: 'memoire.html', slug: '/memoire',
     title: 'Jeu Memory Cards – Orange Mali',
     desc: 'Retrouvez les paires des services Orange Mali en moins de 60 secondes et gagnez un maximum de points !',
     share: 'partage-memoire.jpg',
   },
   puzzle: {
-    file: 'jeu-puzzle.html', slug: '/jeu-puzzle',
+    file: 'puzzle.html', slug: '/puzzle',
     title: 'Jeu Puzzle Image – Orange Mali',
     desc: 'Reconstituez le visuel Orange Mali en moins de 60 secondes et gagnez un maximum de points !',
     share: 'partage-puzzle.jpg',
   },
   roue: {
-    file: 'jeu-roue.html', slug: '/jeu-roue',
+    file: 'roue.html', slug: '/roue',
     title: 'Roue des cadeaux – Orange Mali',
     desc: 'Tournez la roue Orange Mali et tentez de gagner un bonus internet, du crédit ou des SMS !',
     share: 'partage-roue.jpg',
@@ -140,13 +140,18 @@ for (const f of fs.readdirSync(DIST).filter(f => f.endsWith('.html'))) {
   fs.writeFileSync(path.join(DIST, f), html);
 }
 
-// 5. En-têtes pour Cloudflare (cache long des fichiers à empreinte, admin non indexée)
+// 5. Cloudflare Pages : en-têtes (cache long des fichiers à empreinte, admin non indexée)
+//    et redirection des anciens liens /jeu-xxx vers les liens courts
 fs.writeFileSync(path.join(DIST, '_headers'), `/s/*
   Cache-Control: public, max-age=31536000, immutable
 /i/*
   Cache-Control: public, max-age=31536000, immutable
 /admin
   X-Robots-Tag: noindex, nofollow
+`);
+fs.writeFileSync(path.join(DIST, '_redirects'), `/jeu-memoire /memoire 301
+/jeu-puzzle /puzzle 301
+/jeu-roue /roue 301
 `);
 
 console.log(`Site prêt dans dist/ (adresse : ${base}) — ${Object.keys(RENAMED).length} fichiers renommés${esbuild ? ', code compressé' : ''}`);

@@ -1,9 +1,10 @@
 # Mise en ligne gratuite des Jeux Orange Mali (Cloudflare + Firebase)
 
-**Adresse publique : https://jeux-orange-mali.jeux-orange-mali.workers.dev**
+**Adresse publique : https://orangemali.pages.dev**
 
-- Les pages, images et jeux sont servis par **Cloudflare** (Workers, fichiers statiques) : gratuit, **visiteurs illimités**.
-  Configuration : `wrangler.jsonc` (dossier publié : `dist/`, en-têtes de cache : `dist/_headers` généré par `build.js`).
+- Les pages, images et jeux sont servis par **Cloudflare Pages** : gratuit, **visiteurs illimités**.
+  Configuration : `wrangler.jsonc` (dossier publié : `dist/` ; `_headers` et `_redirects` générés par `build.js`).
+  Les anciens liens `/jeu-memoire`, `/jeu-puzzle`, `/jeu-roue` et l'ancienne adresse `jeux-orange-mali.jeux-orange-mali.workers.dev` redirigent vers les liens courts.
 - Les inscriptions / parties sont dans **Firebase Firestore** et la connexion admin dans **Firebase Auth**
   (offre gratuite Spark, aucune carte bancaire).
 - L'ancienne adresse `https://jeux-orange-mali.web.app` reste active : ses pages de jeux redirigent vers Cloudflare
@@ -11,7 +12,7 @@
 - Pour une nouvelle adresse (autre domaine) : changer `PUBLIC_URL` dans `build.js` et l'ajouter aux
   « Domaines autorisés » de Firebase Authentication (console Firebase > Authentication > Paramètres).
 
-**Publier une modification :** `node build.js`, puis `npx wrangler deploy` (Cloudflare) et
+**Publier une modification :** `node build.js`, puis `npx wrangler pages deploy` (Cloudflare) et
 `firebase deploy --only hosting,firestore:rules --account digitalmalikonews@gmail.com` (règles + redirections).
 
 La sécurité anti-fraude est assurée par les **règles Firestore** (`firestore.rules`) :
@@ -55,7 +56,7 @@ Pour ajouter un autre administrateur : refaites ces 3 étapes avec son compte.
 Un compte qui n'est pas dans `admins` ne voit rien, même connecté.
 
 ## Étape 4 – Vérifier avant la publication sur Facebook
-- Ouvrez `https://<votre-adresse>/jeu-memoire` et `https://<votre-adresse>/jeu-puzzle`, faites une partie test.
+- Ouvrez `https://<votre-adresse>/memoire`, `/puzzle` et `/roue`, faites une partie test.
 - Collez chaque lien dans le **Facebook Sharing Debugger** (developers.facebook.com/tools/debug)
   et cliquez « Scrape Again » : le titre, le texte et l'image doivent s'afficher.
 - Videz les parties de test : **Firestore Database** → collection `plays` → **⋮ → Supprimer la collection**,
@@ -64,9 +65,9 @@ Un compte qui n'est pas dans `admins` ne voit rien, même connecté.
 ## Liens à publier sur Facebook (un par un)
 | Jeu | Lien |
 |---|---|
-| Memory Cards | `https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-memoire` |
-| Puzzle Image | `https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-puzzle` |
-| Roue des cadeaux | `https://jeux-orange-mali.jeux-orange-mali.workers.dev/jeu-roue` |
+| Memory Cards | `https://orangemali.pages.dev/memoire` |
+| Puzzle Image | `https://orangemali.pages.dev/puzzle` |
+| Roue des cadeaux | `https://orangemali.pages.dev/roue` |
 
 Lots et chances de la roue : `public/js/regles.js` (section `roue`). À fixer **avant** la publication du lien : les lots déjà obtenus sont recalculés à partir de cette liste.
 Tirage au sort : page `/admin`, onglet « Tirage au sort ».
