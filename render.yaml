@@ -1,0 +1,19 @@
+# Déploiement Render (Blueprint) : Render lit ce fichier et crée le service automatiquement.
+services:
+  - type: web
+    name: jeux-orange-mali
+    runtime: node
+    plan: starter            # le disque persistant n'existe pas sur l'offre gratuite
+    region: frankfurt        # la plus proche du Mali
+    buildCommand: "true"     # aucune dépendance à installer
+    startCommand: node server.js
+    healthCheckPath: /api/config
+    envVars:
+      - key: DB_FILE
+        value: /var/data/db.json   # inscrits et classements, sur le disque persistant
+      - key: ADMIN_KEY
+        generateValue: true        # clé d'export générée par Render (visible dans Environment)
+    disk:
+      name: donnees-jeux
+      mountPath: /var/data
+      sizeGB: 1

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Jeux Orange Mali</title>
+<link rel="icon" href="/logo.jpg">
+<!--OG-->
+<style>
+  :root{
+    --orange:#FF7900; --orange-dark:#E56A00; --black:#000; --ink:#141414;
+    --g1:#1e1e1e; --g2:#333; --g3:#595959; --g4:#8f8f8f; --g5:#ddd; --g6:#f4f4f4;
+    --ok:#32C832; --err:#CD3C14; --white:#fff;
+    --font:"Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--black);color:var(--white);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:0}
+  a{color:var(--orange)}
+
+  /* ---------- Header ---------- */
+  header{display:flex;align-items:center;gap:16px;padding:12px 24px;border-bottom:1px solid var(--g2);background:#000;position:sticky;top:0;z-index:20}
+  .logo{width:50px;height:50px;overflow:hidden;position:relative;flex-shrink:0;cursor:pointer}
+  /* le fichier logo a une marge noire : on recadre sur le carré orange */
+  .logo img{position:absolute;width:182%;height:182%;left:-41%;top:-41%;display:block}
+  header h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+  header h1 em{font-style:normal;color:var(--orange)}
+  .spacer{flex:1}
+  .who{font-size:13px;color:var(--g5);text-align:right;line-height:1.3}
+  .who b{color:#fff;display:block;font-size:14px}
+  .who button{background:none;color:var(--orange);font-size:12px;text-decoration:underline;padding:0}
+  nav button{background:none;color:#fff;font-weight:700;font-size:14px;padding:8px 12px;border-bottom:3px solid transparent}
+  nav button.on,nav button:hover{border-color:var(--orange)}
+
+  main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:32px 24px 48px}
+  .view{display:none}
+  .view.on{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- Buttons / forms ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--orange);color:#000;font-weight:700;font-size:16px;padding:14px 28px;transition:background .15s}
+  .btn:hover{background:#fff}
+  .btn:disabled{background:var(--g2);color:var(--g4);cursor:not-allowed}
+  .btn.ghost{background:transparent;color:#fff;border:2px solid #fff}
+  .btn.ghost:hover{background:#fff;color:#000}
+  label{display:block;font-weight:700;font-size:14px;margin:18px 0 6px}
+  input,textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--g3);background:#000;color:#fff;outline:none}
+  input:focus,textarea:focus{border-color:var(--orange)}
+  .prefix{display:flex}
+  .prefix span{background:var(--g1);border:2px solid var(--g3);border-right:0;padding:12px 12px;font-weight:700;color:var(--g4)}
+  .hint{font-size:12px;color:var(--g4);margin-top:6px}
+  .error{background:var(--err);color:#fff;padding:10px 14px;margin-top:16px;font-size:14px;font-weight:700;display:none}
+  .error.on{display:block}
+
+  /* ---------- Home ---------- */
+  .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;margin-bottom:40px}
+  .hero h2{font-size:clamp(32px,5vw,56px);line-height:1.02;font-weight:700;letter-spacing:-1.5px}
+  .hero h2 em{font-style:normal;color:var(--orange)}
+  .hero p{color:var(--g5);font-size:17px;margin-top:16px;line-height:1.5;max-width:520px}
+  .rules{border-left:4px solid var(--orange);padding:4px 0 4px 20px;font-size:15px;line-height:1.7;color:var(--g5)}
+  .rules b{color:#fff}
+  .games{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .gcard{background:var(--g1);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--g2)}
+  .gcard .thumb{aspect-ratio:16/9;background:#000 center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;overflow:hidden}
+  .gcard .thumb img{width:22%;max-width:110px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+  .gcard .thumb .tag{position:absolute;top:0;left:0;background:var(--orange);color:#000;font-weight:700;font-size:13px;padding:6px 12px}
+  .gcard .body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .gcard h3{font-size:24px;letter-spacing:-.5px}
+  .gcard p{color:var(--g5);font-size:14px;line-height:1.5;flex:1}
+  .gcard .meta{display:flex;gap:18px;font-size:13px;color:var(--g4);margin:4px 0 8px}
+  .gcard .meta b{color:var(--orange)}
+  .done{background:var(--g2);padding:12px 14px;font-size:14px;font-weight:700}
+  .done span{color:var(--orange)}
+  .games.single{grid-template-columns:1fr;max-width:600px;margin:0 auto}
+  .glink{font-size:12px;color:var(--g4);margin-top:6px;word-break:break-all}
+  .btn.fb{background:#1877F2;color:#fff}.btn.fb:hover{background:#fff;color:#1877F2}
+
+  /* ---------- Register ---------- */
+  .reg{max-width:520px;margin:0 auto;background:var(--g1);padding:32px;border-top:6px solid var(--orange)}
+  .reg h2{font-size:28px;letter-spacing:-.5px}
+  .reg p{color:var(--g5);font-size:14px;margin-top:8px;line-height:1.5}
+  .reg .btn{width:100%;margin-top:24px}
+
+  /* ---------- Game common ---------- */
+  .gbar{display:flex;align-items:center;gap:20px;margin-bottom:18px;flex-wrap:wrap}
+  .gbar h2{font-size:24px;letter-spacing:-.5px}
+  .stat{background:var(--g1);padding:8px 16px;min-width:96px;text-align:center}
+  .stat small{display:block;font-size:11px;color:var(--g4);text-transform:uppercase;letter-spacing:.5px}
+  .stat b{font-size:24px;font-variant-numeric:tabular-nums}
+  .stat.time b{color:var(--orange)}
+  .stat.time.low b{color:var(--err);animation:blink .6s infinite alternate}
+  @keyframes blink{to{opacity:.4}}
+  .tbar{height:6px;background:var(--g2);margin-bottom:22px;overflow:hidden}
+  .tbar i{display:block;height:100%;background:var(--orange);width:100%;transition:width 1s linear}
+  .intro{max-width:640px;margin:20px auto;text-align:center;background:var(--g1);padding:40px 32px;border-top:6px solid var(--orange)}
+  .intro h2{font-size:32px;letter-spacing:-.8px}
+  .intro ul{list-style:none;text-align:left;margin:24px auto;max-width:440px;font-size:15px;line-height:1.6;color:var(--g5)}
+  .intro li{padding:8px 0 8px 28px;position:relative;border-bottom:1px solid var(--g2)}
+  .intro li:before{content:"";position:absolute;left:0;top:15px;width:12px;height:12px;background:var(--orange)}
+  .intro .warn{font-size:13px;color:var(--orange);font-weight:700;margin-bottom:20px}
+
+  /* ---------- Memory ---------- */
+  .mgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:760px;margin:0 auto}
+  .card{aspect-ratio:1;perspective:800px;cursor:pointer;background:none;padding:0}
+  .card .in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+  .card.flip .in,.card.ok .in{transform:rotateY(180deg)}
+  .card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+  .card .b{background:var(--orange);align-items:flex-end;justify-content:flex-start;padding:10%}
+  .card .b span{font-weight:700;color:#fff;font-size:clamp(11px,2vw,18px);letter-spacing:-.3px}
+  .card .b:after{content:"";position:absolute;inset:8%;border:2px solid rgba(255,255,255,.25)}
+  .card:hover .b{background:#ff8c26}
+  .card .f{background:#fff;transform:rotateY(180deg);padding:12%}
+  .card .f img{max-width:100%;max-height:100%;object-fit:contain}
+  .card.ok .f{box-shadow:inset 0 0 0 4px var(--ok)}
+  .card.ok{cursor:default}
+
+  /* ---------- Puzzle ---------- */
+  .pwrap{display:grid;grid-template-columns:1fr 220px;gap:24px;align-items:start}
+  .pboard{display:grid;gap:2px;background:var(--g2);border:2px solid var(--g2);width:100%;max-width:620px;margin:0 auto;user-select:none;touch-action:manipulation}
+  .tile{background-repeat:no-repeat;cursor:pointer;position:relative;transition:transform .12s,box-shadow .12s}
+  .tile:hover{filter:brightness(1.1)}
+  .tile.sel{box-shadow:inset 0 0 0 4px var(--orange);transform:scale(.94);z-index:2}
+  .tile.good:after{content:"";position:absolute;right:4px;top:4px;width:8px;height:8px;background:var(--ok);border-radius:50%}
+  .tile.drag{opacity:.4}
+  .ref{background:var(--g1);padding:12px}
+  .ref img{width:100%;display:block}
+  .ref p{font-size:12px;color:var(--g4);margin-top:8px;line-height:1.5}
+
+  /* ---------- Result modal ---------- */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal.on{display:flex;animation:fade .25s}
+  .mbox{background:var(--g1);max-width:440px;width:100%;padding:36px 32px;text-align:center;border-top:6px solid var(--orange)}
+  .mbox h2{font-size:30px;letter-spacing:-.8px}
+  .mbox .pts{font-size:64px;font-weight:700;color:var(--orange);margin:14px 0 2px;letter-spacing:-2px}
+  .mbox p{color:var(--g5);line-height:1.5;font-size:15px}
+  .mbox .acts{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+
+  /* ---------- Leaderboard ---------- */
+  .tabs{display:flex;gap:0;margin:20px 0;border-bottom:1px solid var(--g2)}
+  .tabs button{background:none;color:var(--g4);font-weight:700;font-size:16px;padding:12px 20px;border-bottom:4px solid transparent;margin-bottom:-1px}
+  .tabs button.on{color:#fff;border-color:var(--orange)}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--g4);padding:10px 12px;border-bottom:2px solid var(--g2)}
+  td{padding:14px 12px;border-bottom:1px solid var(--g2)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.pts{font-weight:700;color:var(--orange);font-size:17px}
+  tr.me td{background:rgba(255,121,0,.12)}
+  .rk{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;font-weight:700;background:var(--g2)}
+  tr:nth-child(1) .rk{background:var(--orange);color:#000}
+  tr:nth-child(2) .rk{background:#fff;color:#000}
+  tr:nth-child(3) .rk{background:var(--g4);color:#000}
+  .lost{color:var(--g4);font-size:12px}
+  .empty{text-align:center;color:var(--g4);padding:48px 0}
+
+  footer{border-top:1px solid var(--g2);padding:16px 24px;font-size:12px;color:var(--g4);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  footer b{color:var(--orange)}
+
+  @media (max-width:820px){
+    header{padding:10px 14px;gap:10px}
+    header h1{display:none}
+    main{padding:22px 14px 40px}
+    .hero,.games,.pwrap{grid-template-columns:1fr}
+    .mgrid{grid-template-columns:repeat(4,1fr);gap:8px}
+    .ref{display:flex;gap:12px;align-items:center}.ref img{width:90px}
+    .stat{min-width:76px;padding:6px 10px}.stat b{font-size:20px}
+    .gbar h2{width:100%;font-size:20px}
+    td,th{padding:10px 6px}.hide-m{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="go('home')" title="Accueil"><img src="/logo.jpg" alt="Orange Mali"></div>
+  <h1>Jeux <em>Orange Mali</em></h1>
+  <div class="spacer"></div>
+  <nav>
+    <button data-nav="home" onclick="go('home')">Jeux</button>
+    <button data-nav="board" onclick="go('board')">Classement</button>
+  </nav>
+  <div class="who" id="who"></div>
+</header>
+
+<main>
+  <!-- ACCUEIL -->
+  <section class="view" id="v-home">
+    <div class="hero">
+      <div>
+        <h2>Jouez, battez le chrono et <em>grimpez au classement.</em></h2>
+        <p><span id="heroIntro">Deux défis Orange Mali vous attendent.</span> Inscrivez-vous avec votre numéro Orange, terminez le jeu avant la fin du temps et gagnez un maximum de points.</p>
+      </div>
+      <div class="rules">
+        <b>1.</b> Inscription avec votre numéro Orange Mali<br>
+        <b>2.</b> Terminez avant la fin du chrono pour marquer des points<br>
+        <b>3.</b> Plus vous êtes rapide et précis, plus vous gagnez<br>
+        <b>4.</b> <b>Une seule participation</b> par jeu et par numéro
+      </div>
+    </div>
+    <div class="games" id="games">
+      <article class="gcard" id="card-memory">
+        <div class="thumb" id="thumb-memory"><span class="tag">Jeu 1</span></div>
+        <div class="body">
+          <h3>Memory Cards</h3>
+          <p>Retournez les cartes et retrouvez les paires des services Orange Mali. Chaque coup compte !</p>
+          <div class="meta"><span>Chrono <b id="dur-memory">90 s</b></span><span><b>10</b> paires</span></div>
+          <div id="act-memory"></div>
+        </div>
+      </article>
+      <article class="gcard" id="card-puzzle">
+        <div class="thumb" id="thumb-puzzle"><span class="tag">Jeu 2</span></div>
+        <div class="body">
+          <h3>Puzzle Image</h3>
+          <p>Reconstituez le visuel Orange en échangeant les pièces. Touchez deux pièces pour les permuter.</p>
+          <div class="meta"><span>Chrono <b id="dur-puzzle">120 s</b></span><span><b>16</b> pièces</span></div>
+          <div id="act-puzzle"></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- INSCRIPTION -->
+  <section class="view" id="v-register">
+    <form class="reg" id="regForm" autocomplete="on">
+      <h2>Inscription</h2>
+      <p>Inscrivez-vous avec votre numéro Orange Mali pour participer. Si vous êtes déjà inscrit, saisissez le même numéro pour reprendre.</p>
+      <label for="f-nom">Nom et prénom</label>
+      <input id="f-nom" name="name" required placeholder="Ex. : Aminata Traoré">
+      <label for="f-num">Numéro Orange</label>
+      <div class="prefix"><span>+223</span><input id="f-num" name="tel" type="tel" inputmode="numeric" maxlength="11" required placeholder="7X XX XX XX"></div>
+      <div class="hint">8 chiffres, numéro Orange Mali uniquement.</div>
+      <label for="f-adr">Adresse</label>
+      <input id="f-adr" name="address" required placeholder="Quartier, ville">
+      <div class="error" id="regErr"></div>
+      <button class="btn" type="submit">Valider mon inscription</button>
+    </form>
+  </section>
+
+  <!-- JEU -->
+  <section class="view" id="v-game">
+    <div id="gameIntro" class="intro"></div>
+    <div id="gameArea" style="display:none">
+      <div class="gbar">
+        <h2 id="gTitle"></h2>
+        <div class="spacer"></div>
+        <div class="stat"><small id="gProgLbl">Paires</small><b id="gProg">0</b></div>
+        <div class="stat"><small>Coups</small><b id="gMoves">0</b></div>
+        <div class="stat time" id="gTimeBox"><small>Temps</small><b id="gTime">0</b></div>
+      </div>
+      <div class="tbar"><i id="gBar"></i></div>
+      <div id="board"></div>
+    </div>
+  </section>
+
+  <!-- CLASSEMENT -->
+  <section class="view" id="v-board">
+    <h2 style="font-size:36px;letter-spacing:-1px">Classement</h2>
+    <p style="color:var(--g4);margin-top:6px">Les joueurs sont classés par points. À égalité, le plus rapide passe devant.</p>
+    <div class="tabs" id="tabs">
+      <button data-tab="memory" class="on" onclick="loadBoard('memory')">Memory Cards</button>
+      <button data-tab="puzzle" onclick="loadBoard('puzzle')">Puzzle Image</button>
+    </div>
+    <div id="boardBody"></div>
+  </section>
+</main>
+
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<footer><span><b>Orange</b> est là</span><span>Jeux Orange Mali — une participation par numéro et par jeu</span></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = async (url, body) => {
+  const r = await fetch(url, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Erreur réseau');
+  return j;
+};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const SINGLE = window.SINGLE || null;   // 'memory' ou 'puzzle' quand on arrive par le lien d'un jeu
+let CFG = null, ME = null, PLAYED = {}, pendingGame = null, currentBoard = SINGLE || 'memory';
+const G = { game:null, token:null, timer:null, left:0, moves:0, over:false };
+
+// ---------- Navigation ----------
+function go(v){
+  if (G.token && !G.over && v !== 'game' && !confirm('Quitter la partie ? Votre participation sera perdue.')) return;
+  if (G.token && !G.over && v !== 'game') endGame(false);
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('on', b.dataset.nav === v));
+  if (v === 'home') renderHome();
+  if (v === 'board') loadBoard(currentBoard);
+  scrollTo(0, 0);
+}
+
+function renderWho(){
+  $('#who').innerHTML = ME
+    ? `<b>${esc(ME.nom)}</b>+223 ${esc(ME.numero)} · <button onclick="logout()">changer</button>`
+    : `<button onclick="go('register')" style="font-size:14px">S'inscrire</button>`;
+}
+function logout(){ localStorage.removeItem('om_num'); ME = null; PLAYED = {}; renderWho(); go('home'); }
+
+function renderHome(){
+  for (const g of ['memory','puzzle']) {
+    const p = PLAYED[g], el = $('#act-' + g);
+    if (p && p.finished) el.innerHTML = `<div class="done">Déjà joué — <span>${p.score} pts</span> ${p.won ? '' : '(temps écoulé)'}</div>`;
+    else if (p) el.innerHTML = `<div class="done">Participation utilisée (partie interrompue)</div>`;
+    else el.innerHTML = `<button class="btn" onclick="play('${g}')">Jouer maintenant</button>`;
+    // Page d'accueil générale : afficher le lien à partager de chaque jeu
+    if (!SINGLE && window.LINKS) el.innerHTML += `<div class="glink">Lien à partager : <a href="${LINKS[g]}">${location.origin}${LINKS[g]}</a></div>`;
+  }
+}
+
+// ---------- Inscription ----------
+$('#regForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#regErr'); err.classList.remove('on');
+  try {
+    const r = await api('/api/register', { nom: $('#f-nom').value, numero: $('#f-num').value, adresse: $('#f-adr').value });
+    ME = r.player; PLAYED = r.played; localStorage.setItem('om_num', ME.numero); renderWho();
+    if (pendingGame && !PLAYED[pendingGame]) { const g = pendingGame; pendingGame = null; play(g); }
+    else go('home');
+  } catch (ex) { err.textContent = ex.message; err.classList.add('on'); }
+});
+
+function play(game){
+  if (!ME) { pendingGame = game; return go('register'); }
+  if (PLAYED[game]) return go('home');
+  G.game = game; G.token = null; G.over = false;
+  const g = CFG.games[game];
+  const rules = game === 'memory'
+    ? ['Retrouvez les <b>10 paires</b> de cartes.', `Vous avez <b>${g.duration} secondes</b>.`, 'Points : 1000 + 10 par seconde restante, −10 par coup en trop.', 'Si le chrono se termine avant la fin : 0 point.']
+    : ['Touchez deux pièces pour les <b>échanger</b> (ou glissez-déposez).', `Reconstituez l’image en <b>${g.duration} secondes</b>.`, 'Points : 1000 + 10 par seconde restante, −3 par échange.', 'Si le chrono se termine avant la fin : 0 point.'];
+  $('#gameIntro').style.display = '';
+  $('#gameArea').style.display = 'none';
+  $('#gameIntro').innerHTML = `<h2>${g.label}</h2><ul>${rules.map(r => `<li>${r}</li>`).join('')}</ul>
+    <div class="warn">⚠ Une seule participation : dès que vous cliquez sur « Commencer », votre essai est utilisé.</div>
+    <button class="btn" id="startBtn">Commencer</button> <button class="btn ghost" onclick="go('home')">Retour</button>`;
+  $('#startBtn').onclick = startGame;
+  go('game');
+}
+
+async function startGame(){
+  $('#startBtn').disabled = true;
+  try {
+    const r = await api('/api/start', { numero: ME.numero, game: G.game });
+    G.token = r.token; G.left = r.duration; G.duration = r.duration; G.moves = 0; G.over = false;
+    PLAYED[G.game] = { finished:false };
+  } catch (ex) { alert(ex.message); return go('home'); }
+  $('#gameIntro').style.display = 'none';
+  $('#gameArea').style.display = '';
+  $('#gTitle').textContent = CFG.games[G.game].label;
+  $('#gMoves').textContent = 0;
+  G.game === 'memory' ? initMemory() : initPuzzle();
+  tick();
+  G.timer = setInterval(() => { G.left--; tick(); if (G.left <= 0) endGame(false); }, 1000);
+}
+function tick(){
+  $('#gTime').textContent = Math.max(0, G.left) + 's';
+  $('#gBar').style.width = (Math.max(0, G.left) / G.duration * 100) + '%';
+  $('#gTimeBox').classList.toggle('low', G.left <= 10);
+}
+function addMove(){ G.moves++; $('#gMoves').textContent = G.moves; }
+
+async function endGame(won){
+  if (G.over) return; G.over = true; clearInterval(G.timer);
+  let r;
+  try { r = await api('/api/finish', { token: G.token, won, moves: G.moves }); }
+  catch (ex) { r = { won:false, score:0, error: ex.message }; }
+  PLAYED[G.game] = { finished:true, score:r.score, won:r.won };
+  const gameName = G.game; G.token = null;
+  $('#mbox').innerHTML = r.won
+    ? `<h2>Bravo ${esc(ME.nom.split(' ')[0])} !</h2><div class="pts">${r.score}</div><p>points gagnés en ${r.elapsed} s et ${G.moves} coups.<br>Vous êtes <b style="color:#fff">${r.rank}<sup>${r.rank === 1 ? 'er' : 'e'}</sup></b> sur ${r.total} joueur${r.total > 1 ? 's' : ''}.</p>`
+    : `<h2>Temps écoulé</h2><div class="pts" style="color:var(--g4)">0</div><p>${r.error ? esc(r.error) : 'Le chrono s’est terminé avant la fin du jeu. Merci pour votre participation !'}</p>`;
+  const shareUrl = window.SHARE_URL || (window.LINKS ? location.origin + LINKS[gameName] : location.href);
+  $('#mbox').innerHTML += `<div class="acts"><button class="btn" onclick="closeModal('board','${gameName}')">Voir le classement</button>
+    <a class="btn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}">Partager sur Facebook</a>
+    <button class="btn ghost" onclick="closeModal('home')">Accueil</button></div>`;
+  setTimeout(() => $('#modal').classList.add('on'), won ? 500 : 100);
+}
+function closeModal(v, tab){ $('#modal').classList.remove('on'); if (tab) currentBoard = tab; go(v); }
+
+// ---------- Memory ----------
+function initMemory(){
+  const imgs = shuffle([...CFG.memoryImages]).slice(0, CFG.games.memory.pairs);
+  const deck = shuffle([...imgs, ...imgs].map((src, i) => ({ src, id: imgs.indexOf(src) })));
+  $('#gProgLbl').textContent = 'Paires'; $('#gProg').textContent = '0/' + imgs.length;
+  const b = $('#board'); b.className = 'mgrid'; b.innerHTML = '';
+  let open = [], lock = false, found = 0;
+  deck.forEach(c => {
+    const el = document.createElement('button');
+    el.className = 'card';
+    el.innerHTML = `<div class="in"><div class="b"><span>orange</span></div><div class="f"><img src="${c.src}" alt="" draggable="false"></div></div>`;
+    el.onclick = () => {
+      if (lock || G.over || el.classList.contains('flip') || el.classList.contains('ok')) return;
+      el.classList.add('flip'); open.push({ el, c });
+      if (open.length < 2) return;
+      addMove();
+      const [a, z] = open; open = [];
+      if (a.c.id === z.c.id) {
+        a.el.classList.add('ok'); z.el.classList.add('ok');
+        found++; $('#gProg').textContent = found + '/' + imgs.length;
+        if (found === imgs.length) endGame(true);
+      } else {
+        lock = true;
+        setTimeout(() => { a.el.classList.remove('flip'); z.el.classList.remove('flip'); lock = false; }, 800);
+      }
+    };
+    b.appendChild(el);
+  });
+}
+
+// ---------- Puzzle ----------
+function initPuzzle(){
+  const N = CFG.games.puzzle.grid, src = CFG.puzzleImages[Math.floor(Math.random() * CFG.puzzleImages.length)];
+  const b = $('#board'); b.className = '';
+  b.innerHTML = `<div class="pwrap"><div class="pboard" id="pb"></div><div class="ref"><img src="${src}" alt="Modèle"><p>Modèle à reconstituer. Touchez une pièce puis une autre pour les échanger.</p></div></div>`;
+  const pb = $('#pb');
+  pb.style.gridTemplateColumns = `repeat(${N},1fr)`;
+  let order; do { order = shuffle([...Array(N * N).keys()]); } while (order.filter((v, i) => v === i).length > 1); // au plus 1 pièce déjà en place
+  let sel = null, dragFrom = null;
+  const img = new Image();
+  img.onload = () => { pb.style.aspectRatio = img.naturalWidth + '/' + img.naturalHeight; };
+  img.src = src;
+  const count = () => { const g = order.filter((v, i) => v === i).length; $('#gProg').textContent = g + '/' + N * N; return g; };
+  $('#gProgLbl').textContent = 'Pièces';
+  function render(){
+    pb.innerHTML = '';
+    order.forEach((piece, pos) => {
+      const t = document.createElement('div');
+      t.className = 'tile' + (piece === pos ? ' good' : '') + (sel === pos ? ' sel' : '');
+      t.style.backgroundImage = `url("${src}")`;
+      t.style.backgroundSize = `${N * 100}% ${N * 100}%`;
+      t.style.backgroundPosition = `${(piece % N) / (N - 1) * 100}% ${Math.floor(piece / N) / (N - 1) * 100}%`;
+      t.draggable = true;
+      t.onclick = () => {
+        if (G.over) return;
+        if (sel === null) { sel = pos; return render(); }
+        if (sel !== pos) swap(sel, pos);
+        sel = null; render();
+      };
+      t.ondragstart = () => { dragFrom = pos; t.classList.add('drag'); };
+      t.ondragend = () => t.classList.remove('drag');
+      t.ondragover = e => e.preventDefault();
+      t.ondrop = e => { e.preventDefault(); if (dragFrom !== null && dragFrom !== pos && !G.over) { swap(dragFrom, pos); sel = null; render(); } dragFrom = null; };
+      pb.appendChild(t);
+    });
+  }
+  function swap(a, z){
+    [order[a], order[z]] = [order[z], order[a]]; addMove();
+    if (count() === N * N) { render(); endGame(true); }
+  }
+  count(); render();
+}
+
+// ---------- Classement ----------
+async function loadBoard(game){
+  currentBoard = game;
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === game));
+  const body = $('#boardBody'); body.innerHTML = '<div class="empty">Chargement…</div>';
+  try {
+    const { rows } = await api('/api/leaderboard?game=' + game);
+    if (!rows.length) { body.innerHTML = '<div class="empty">Aucun joueur pour le moment. Soyez le premier !</div>'; return; }
+    const mine = ME ? ME.numero.slice(0, 2) + ' ** ** ' + ME.numero.slice(6) : null;
+    body.innerHTML = `<table><thead><tr><th>Rang</th><th>Joueur</th><th class="hide-m">Numéro</th><th class="num hide-m">Temps</th><th class="num hide-m">Coups</th><th class="num">Points</th></tr></thead><tbody>${
+      rows.map(r => `<tr class="${mine && r.numero === mine && r.nom === ME.nom ? 'me' : ''}">
+        <td><span class="rk">${r.rang}</span></td>
+        <td><b>${esc(r.nom)}</b>${r.gagne ? '' : ' <span class="lost">temps écoulé</span>'}</td>
+        <td class="hide-m">${esc(r.numero)}</td>
+        <td class="num hide-m">${r.temps ?? '-'} s</td>
+        <td class="num hide-m">${r.coups}</td>
+        <td class="num pts">${r.score}</td></tr>`).join('')}</tbody></table>`;
+  } catch (ex) { body.innerHTML = `<div class="empty">${esc(ex.message)}</div>`; }
+}
+
+// ---------- Démarrage ----------
+window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preventDefault(); e.returnValue = ''; } });
+
+(async function init(){
+  CFG = await api('/api/config');
+  $('#dur-memory').textContent = CFG.games.memory.duration + ' s';
+  $('#dur-puzzle').textContent = CFG.games.puzzle.duration + ' s';
+  $('#thumb-memory').innerHTML += CFG.memoryImages.slice(0, 4).map(s => `<img src="${s}" alt="">`).join('');
+  if (CFG.puzzleImages[0]) $('#thumb-puzzle').style.backgroundImage = `url("${CFG.puzzleImages[0]}")`;
+  if (SINGLE) {
+    const other = SINGLE === 'memory' ? 'puzzle' : 'memory';
+    $('#card-' + other).remove();
+    $('#games').classList.add('single');
+    $('#tabs').style.display = 'none';
+    $('#heroIntro').textContent = 'Un défi Orange Mali vous attend.';
+    $('[data-nav="home"]').textContent = 'Jouer';
+    $('#card-' + SINGLE + ' .tag').textContent = CFG.games[SINGLE].label;
+  }
+  const num = localStorage.getItem('om_num');
+  if (num) { try { const r = await api('/api/status?numero=' + num); ME = r.player; PLAYED = r.played; } catch { localStorage.removeItem('om_num'); } }
+  renderWho(); go('home');
+})();
+</script>
+</body>
+</html>
