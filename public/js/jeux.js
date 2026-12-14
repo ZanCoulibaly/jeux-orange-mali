@@ -116,8 +116,7 @@ function closeModal(v){ $('#modal').classList.remove('on'); go(v); }
 function initMemory(){
   const imgs = shuffle([...CFG.memoryImages]).slice(0, CFG.games.memory.pairs);
   const deck = shuffle([...imgs, ...imgs].map(src => ({ src, id: imgs.indexOf(src) })));
-  // précharge les images (cache du navigateur) pour un retournement instantané
-  imgs.forEach(src => { new Image().src = src; });
+  // pas de préchargement : une image n'est téléchargée qu'au retournement de sa carte
   $('#gProgLbl').textContent = 'Paires'; $('#gProg').textContent = '0/' + imgs.length;
   const b = $('#board'); b.className = 'mgrid'; b.innerHTML = '';
   let open = [], lock = false, found = 0;
@@ -214,7 +213,8 @@ window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preve
   $('#dur-puzzle').textContent = CFG.games.puzzle.duration + ' s';
   $('#n-memory').textContent = CFG.games.memory.pairs;
   $('#n-puzzle').textContent = CFG.games.puzzle.grid ** 2;
-  $('#thumb-memory').innerHTML += CFG.memoryImages.slice(0, 4).map(s => `<img src="${s}" alt="">`).join('');
+  // illustration : cartes vues de dos (aucune image du jeu n'est chargée avant la partie)
+  $('#thumb-memory').innerHTML += [0, 1, 2, 3].map(i => `<div class="mini" style="--r:${[-8, 4, -3, 7][i]}deg"><span>orange</span></div>`).join('');
   if (CFG.puzzleImages[0]) $('#thumb-puzzle').style.backgroundImage = `url("${CFG.puzzleImages[0]}")`;
   if (SINGLE) {
     const other = SINGLE === 'memory' ? 'puzzle' : 'memory';

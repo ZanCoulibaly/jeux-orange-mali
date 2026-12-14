@@ -63,6 +63,9 @@ input:focus,textarea:focus{border-color:var(--orange)}
 .gcard{min-width:0;background:var(--g1);display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--g2)}
 .gcard .thumb{aspect-ratio:16/9;background:#000 center/cover no-repeat;position:relative;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;overflow:hidden}
 .gcard .thumb img{width:22%;min-width:0;flex-shrink:1;max-width:110px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.gcard .thumb .mini{width:20%;max-width:100px;aspect-ratio:1;background:var(--orange);display:flex;align-items:flex-end;padding:8%;transform:rotate(var(--r));box-shadow:0 8px 18px rgba(0,0,0,.6);position:relative}
+.gcard .thumb .mini:after{content:"";position:absolute;inset:8%;border:2px solid rgba(255,255,255,.25)}
+.gcard .thumb .mini span{color:#fff;font-weight:700;font-size:clamp(10px,1.6vw,15px);letter-spacing:-.3px}
 .gcard .thumb .tag{position:absolute;top:0;left:0;background:var(--orange);color:#000;font-weight:700;font-size:13px;padding:6px 12px}
 .gcard .body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .gcard h3{font-size:24px;letter-spacing:-.5px}
