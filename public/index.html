@@ -143,8 +143,11 @@
   .mbox p{color:var(--g5);line-height:1.5;font-size:15px}
   .mbox .acts{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;justify-content:center}
 
-  footer{border-top:1px solid var(--g2);padding:16px 24px;font-size:12px;color:var(--g4);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-  footer b{color:var(--orange)}
+  footer{background:var(--orange);color:#fff;padding:28px 24px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+  /* logo Orange en version blanche (carré blanc, texte couleur du fond) */
+  .flogo{width:56px;height:56px;background:#fff;display:flex;align-items:flex-end;padding:0 0 6px 6px}
+  .flogo span{color:var(--orange);font-weight:700;font-size:14px;letter-spacing:-.3px;line-height:1}
+  footer small{font-size:13px;font-weight:700;letter-spacing:.2px}
 
   @media (max-width:820px){
     header{padding:10px 14px;gap:8px}
@@ -178,7 +181,7 @@
     .mbox{padding:28px 20px}
     .mbox .pts{font-size:52px}
     .mbox .acts{flex-direction:column}.mbox .acts .btn{width:100%}
-    footer{padding:14px;justify-content:center;text-align:center}
+    footer{padding:22px 14px 18px}
   }
   @media (max-width:360px){
     nav button{font-size:12px;padding:8px 5px}
@@ -279,7 +282,10 @@
 
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 
-<footer><span><b>Orange</b> est là</span><span>Jeux Orange Mali — une participation par numéro et par jeu</span></footer>
+<footer>
+  <div class="flogo" aria-label="Orange"><span>orange</span></div>
+  <small>&copy; DFAcom.net</small>
+</footer>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -316,6 +322,7 @@ function logout(){ localStorage.removeItem('om_num'); ME = null; PLAYED = {}; re
 function renderHome(){
   for (const g of ['memory','puzzle']) {
     const p = PLAYED[g], el = $('#act-' + g);
+    if (!el) continue;   // sur le lien d'un seul jeu, la carte de l'autre jeu est retirée
     if (p && p.finished) el.innerHTML = `<div class="done">Déjà joué — <span>${p.score} pts</span> ${p.won ? '' : '(temps écoulé)'}</div>`;
     else if (p) el.innerHTML = `<div class="done">Participation utilisée (partie interrompue)</div>`;
     else el.innerHTML = `<button class="btn" onclick="play('${g}')">Jouer maintenant</button>`;
