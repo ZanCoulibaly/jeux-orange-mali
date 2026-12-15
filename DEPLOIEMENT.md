@@ -1,11 +1,13 @@
 # Mise en ligne gratuite des Jeux Orange Mali (Firebase, offre Spark)
 
-**Adresse publique : https://jeux-orange-mali.web.app**
+**Adresse publique : https://dfacom.web.app** (site Firebase Hosting « dfacom » du projet jeux-orange-mali)
 
 - Les pages, images et jeux sont servis par **Firebase Hosting** ; les inscriptions / parties sont dans
   **Firestore** et la connexion admin dans **Firebase Auth** (offre gratuite Spark, aucune carte bancaire).
+- `firebase.json` publie deux sites : **dfacom** (le site, dossier `dist/`) et **jeux-orange-mali** (ancienne adresse
+  jeux-orange-mali.web.app, dossier `outils/redirection/`) qui redirige tout vers dfacom.web.app.
 - Les adresses Cloudflare en `.pages.dev` (dfacom, orangemali) ne sont **pas joignables en données mobiles** sur
-  certains réseaux au Mali : elles ne servent plus qu'à rediriger vers web.app.
+  certains réseaux au Mali : elles ne servent plus qu'à rediriger vers dfacom.web.app.
 - Pour un nom de domaine à vous (ex. jeux-dfacom.com) : le brancher dans Firebase Hosting (console > Hosting >
   Ajouter un domaine personnalisé), changer `PUBLIC_URL` dans `build.js`, l'ajouter aux « Domaines autorisés » de
   Firebase Authentication et aux sites autorisés de la clé API (console Google Cloud > Identifiants).
@@ -66,9 +68,9 @@ Un compte qui n'est pas dans `admins` ne voit rien, même connecté.
 ## Liens à publier sur Facebook (un par un)
 | Jeu | Lien |
 |---|---|
-| Memory Cards | `https://jeux-orange-mali.web.app/memoire` |
-| Puzzle Image | `https://jeux-orange-mali.web.app/puzzle` |
-| Roue des cadeaux | `https://jeux-orange-mali.web.app/roue` |
+| Memory Cards | `https://dfacom.web.app/memoire` |
+| Puzzle Image | `https://dfacom.web.app/puzzle` |
+| Roue des cadeaux | `https://dfacom.web.app/roue` |
 
 Lots et chances de la roue : `public/js/regles.js` (section `roue`). À fixer **avant** la publication du lien : les lots déjà obtenus sont recalculés à partir de cette liste.
 Tirage au sort : page `/admin`, onglet « Tirage au sort ».

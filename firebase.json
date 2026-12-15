@@ -1,73 +1,107 @@
 {
-  "hosting": {
-    "public": "dist",
-    "predeploy": [
-      "node build.js"
-    ],
-    "cleanUrls": true,
-    "trailingSlash": false,
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "_headers",
-      "_redirects"
-    ],
-    "headers": [
-      {
-        "source": "/s/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "/i/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "**/*.html",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "no-cache"
-          }
-        ]
-      },
-      {
-        "source": "/admin",
-        "headers": [
-          {
-            "key": "X-Robots-Tag",
-            "value": "noindex"
-          }
-        ]
-      }
-    ],
-    "redirects": [
-      {
-        "source": "/jeu-memoire",
-        "destination": "/memoire",
-        "type": 301
-      },
-      {
-        "source": "/jeu-puzzle",
-        "destination": "/puzzle",
-        "type": 301
-      },
-      {
-        "source": "/jeu-roue",
-        "destination": "/roue",
-        "type": 301
-      }
-    ]
-  },
+  "hosting": [
+    {
+      "site": "dfacom",
+      "public": "dist",
+      "predeploy": [
+        "node build.js"
+      ],
+      "cleanUrls": true,
+      "trailingSlash": false,
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "_headers",
+        "_redirects"
+      ],
+      "headers": [
+        {
+          "source": "/s/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        },
+        {
+          "source": "/i/**",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        },
+        {
+          "source": "**/*.html",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache"
+            }
+          ]
+        },
+        {
+          "source": "/admin",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex"
+            }
+          ]
+        }
+      ],
+      "redirects": [
+        {
+          "source": "/jeu-memoire",
+          "destination": "/memoire",
+          "type": 301
+        },
+        {
+          "source": "/jeu-puzzle",
+          "destination": "/puzzle",
+          "type": 301
+        },
+        {
+          "source": "/jeu-roue",
+          "destination": "/roue",
+          "type": 301
+        }
+      ]
+    },
+    {
+      "site": "jeux-orange-mali",
+      "public": "outils/redirection",
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "https://dfacom.web.app/",
+          "type": 301
+        },
+        {
+          "source": "/jeu-memoire",
+          "destination": "https://dfacom.web.app/memoire",
+          "type": 301
+        },
+        {
+          "source": "/jeu-puzzle",
+          "destination": "https://dfacom.web.app/puzzle",
+          "type": 301
+        },
+        {
+          "source": "/jeu-roue",
+          "destination": "https://dfacom.web.app/roue",
+          "type": 301
+        },
+        {
+          "source": "/:path*",
+          "destination": "https://dfacom.web.app/:path",
+          "type": 301
+        }
+      ]
+    }
+  ],
   "firestore": {
     "rules": "firestore.rules"
   },

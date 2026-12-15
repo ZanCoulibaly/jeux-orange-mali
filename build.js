@@ -10,8 +10,8 @@ const DIRS = { memory: 'jeu de memoire card', puzzle: 'jeu Puzzle' };
 
 // Adresse publique du site (liens Facebook et aperçus) : SITE_URL, sinon l'adresse Firebase Hosting.
 // Les adresses en .pages.dev (Cloudflare) sont introuvables sur certains réseaux mobiles au Mali : le site est servi
-// par Firebase Hosting (web.app), qui fonctionne en données mobiles.
-const PUBLIC_URL = 'https://jeux-orange-mali.web.app';
+// par Firebase Hosting (site « dfacom » du projet, en .web.app), qui fonctionne en données mobiles.
+const PUBLIC_URL = 'https://dfacom.web.app';
 function siteUrl() {
   return (process.env.SITE_URL || PUBLIC_URL).replace(/\/$/, '');
 }
