@@ -53,37 +53,37 @@
     "redirects": [
       {
         "source": "/",
-        "destination": "https://orangemali.pages.dev/",
+        "destination": "https://dfacom.pages.dev/",
         "type": 302
       },
       {
         "source": "/jeu-memoire",
-        "destination": "https://orangemali.pages.dev/memoire",
+        "destination": "https://dfacom.pages.dev/memoire",
         "type": 302
       },
       {
         "source": "/jeu-puzzle",
-        "destination": "https://orangemali.pages.dev/puzzle",
+        "destination": "https://dfacom.pages.dev/puzzle",
         "type": 302
       },
       {
         "source": "/jeu-roue",
-        "destination": "https://orangemali.pages.dev/roue",
+        "destination": "https://dfacom.pages.dev/roue",
         "type": 302
       },
       {
         "source": "/memoire",
-        "destination": "https://orangemali.pages.dev/memoire",
+        "destination": "https://dfacom.pages.dev/memoire",
         "type": 302
       },
       {
         "source": "/puzzle",
-        "destination": "https://orangemali.pages.dev/puzzle",
+        "destination": "https://dfacom.pages.dev/puzzle",
         "type": 302
       },
       {
         "source": "/roue",
-        "destination": "https://orangemali.pages.dev/roue",
+        "destination": "https://dfacom.pages.dev/roue",
         "type": 302
       }
     ]

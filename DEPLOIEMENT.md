@@ -1,10 +1,10 @@
 # Mise en ligne gratuite des Jeux Orange Mali (Cloudflare + Firebase)
 
-**Adresse publique : https://orangemali.pages.dev**
+**Adresse publique : https://dfacom.pages.dev**
 
 - Les pages, images et jeux sont servis par **Cloudflare Pages** : gratuit, **visiteurs illimités**.
   Configuration : `wrangler.jsonc` (dossier publié : `dist/` ; `_headers` et `_redirects` générés par `build.js`).
-  Les anciens liens `/jeu-memoire`, `/jeu-puzzle`, `/jeu-roue` et l'ancienne adresse `jeux-orange-mali.jeux-orange-mali.workers.dev` redirigent vers les liens courts.
+  Les anciens liens `/jeu-memoire`, `/jeu-puzzle`, `/jeu-roue` et les anciennes adresses `orangemali.pages.dev` et `jeux-orange-mali.jeux-orange-mali.workers.dev` redirigent vers les liens courts.
 - Les inscriptions / parties sont dans **Firebase Firestore** et la connexion admin dans **Firebase Auth**
   (offre gratuite Spark, aucune carte bancaire).
 - L'ancienne adresse `https://jeux-orange-mali.web.app` reste active : ses pages de jeux redirigent vers Cloudflare
@@ -69,9 +69,9 @@ Un compte qui n'est pas dans `admins` ne voit rien, même connecté.
 ## Liens à publier sur Facebook (un par un)
 | Jeu | Lien |
 |---|---|
-| Memory Cards | `https://orangemali.pages.dev/memoire` |
-| Puzzle Image | `https://orangemali.pages.dev/puzzle` |
-| Roue des cadeaux | `https://orangemali.pages.dev/roue` |
+| Memory Cards | `https://dfacom.pages.dev/memoire` |
+| Puzzle Image | `https://dfacom.pages.dev/puzzle` |
+| Roue des cadeaux | `https://dfacom.pages.dev/roue` |
 
 Lots et chances de la roue : `public/js/regles.js` (section `roue`). À fixer **avant** la publication du lien : les lots déjà obtenus sont recalculés à partir de cette liste.
 Tirage au sort : page `/admin`, onglet « Tirage au sort ».

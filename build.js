@@ -10,7 +10,7 @@ const DIRS = { memory: 'jeu de memoire card', puzzle: 'jeu Puzzle' };
 
 // Adresse publique du site (liens Facebook et aperçus) : SITE_URL, sinon l'adresse Cloudflare.
 // Le site est servi par Cloudflare (Cloudflare Pages : visiteurs illimités) ; Firebase garde la base et la connexion admin.
-const PUBLIC_URL = 'https://orangemali.pages.dev';
+const PUBLIC_URL = 'https://dfacom.pages.dev';
 function siteUrl() {
   return (process.env.SITE_URL || PUBLIC_URL).replace(/\/$/, '');
 }
