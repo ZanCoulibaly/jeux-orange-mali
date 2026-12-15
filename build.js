@@ -47,12 +47,19 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.cpSync(PUB, DIST, { recursive: true });
 
 // 2. images (noms d'URL sans espaces ni accents), optimisées pour le web si Python + Pillow sont installés :
-//    icônes du memory en WebP 300 px, visuels du puzzle en JPEG 1200 px. Les originaux ne sont pas modifiés.
+//    icônes du memory en WebP 300 px ; visuels du puzzle en WebP 900 px (jeu) et 600 px (vignette d'accueil),
+//    plus un JPEG 1200 px réservé à l'aperçu Facebook (Facebook ne lit pas bien le WebP). Originaux non modifiés.
 const { execFileSync } = require('child_process');
 const slugify = f => f.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-');
-const OPTIM = { memory: ['300', 'webp'], puzzle: ['1200', 'jpeg'] };
+// clé -> [dossier source, taille max (px), format, qualité]
+const OPTIM = {
+  memory:     [DIRS.memory, '300', 'webp', '82'],
+  puzzle:     [DIRS.puzzle, '900', 'webp', '75'],
+  puzzleMini: [DIRS.puzzle, '600', 'webp', '68'],
+  puzzleOg:   [DIRS.puzzle, '1200', 'jpeg', '80'],
+};
 const IMAGES = {};
-for (const [game, dir] of Object.entries(DIRS)) {
+for (const [game, [dir, ...opts]] of Object.entries(OPTIM)) {
   const out = path.join(DIST, 'assets', game);
   fs.mkdirSync(out, { recursive: true });
   const files = listImages(dir);
@@ -60,7 +67,7 @@ for (const [game, dir] of Object.entries(DIRS)) {
   try {
     const bases = Object.fromEntries(files.map(f => [f, slugify(f).replace(/\.[^.]+$/, '')]));
     names = JSON.parse(execFileSync(process.env.PYTHON || 'python',
-      [path.join(ROOT, 'outils', 'optimiser_images.py'), path.join(ROOT, dir), out, ...OPTIM[game]],
+      [path.join(ROOT, 'outils', 'optimiser_images.py'), path.join(ROOT, dir), out, ...opts],
       { input: JSON.stringify(bases), stdio: ['pipe', 'pipe', 'pipe'] }).toString());
   } catch {
     console.warn(`(images ${game} copiées sans optimisation : Python + Pillow introuvables)`);
@@ -69,7 +76,8 @@ for (const [game, dir] of Object.entries(DIRS)) {
   IMAGES[game] = files.map(f => `/assets/${game}/${names[f]}`);
 }
 fs.copyFileSync(path.join(ROOT, 'logo orange mali.jpg'), path.join(DIST, 'logo.jpg'));
-fs.writeFileSync(path.join(DIST, 'js', 'config.js'), `// Généré par build.js\nwindow.IMAGES = ${JSON.stringify(IMAGES, null, 2)};\n`);
+const { puzzleOg, ...PAGE_IMAGES } = IMAGES;   // l'image Facebook n'est pas utilisée par les pages
+fs.writeFileSync(path.join(DIST, 'js', 'config.js'), `// Généré par build.js\nwindow.IMAGES = ${JSON.stringify(PAGE_IMAGES, null, 2)};\n`);
 
 // Configuration Firebase : lue dans firebase.config.json (hors de GitHub, voir firebase.config.exemple.json)
 // et écrite codée dans le site publié (aucune clé lisible en clair dans le code).
@@ -91,7 +99,7 @@ fs.writeFileSync(path.join(DIST, 'index.html'),
 for (const [game, pg] of Object.entries(PAGES)) {
   let img = '/logo.jpg';
   if (fs.existsSync(path.join(ROOT, pg.share))) { fs.copyFileSync(path.join(ROOT, pg.share), path.join(DIST, pg.share)); img = '/' + pg.share; }
-  else if (game === 'puzzle' && IMAGES.puzzle[0]) img = IMAGES.puzzle[0];
+  else if (game === 'puzzle' && IMAGES.puzzleOg[0]) img = IMAGES.puzzleOg[0];
   const tags = `<meta property="og:type" content="website">
 <meta property="og:site_name" content="Orange Mali">
 <meta property="og:title" content="${attr(pg.title)}">

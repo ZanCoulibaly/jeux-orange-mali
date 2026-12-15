@@ -270,7 +270,8 @@ window.addEventListener('beforeunload', e => { if (G.token && !G.over) { e.preve
   $('#n-puzzle').textContent = CFG.games.puzzle.grid ** 2;
   // illustration : cartes vues de dos (aucune image du jeu n'est chargée avant la partie)
   $('#thumb-memory').innerHTML += [0, 1, 2, 3].map(i => `<div class="mini" style="--r:${[-8, 4, -3, 7][i]}deg"><span>orange</span></div>`).join('');
-  if (CFG.puzzleImages[0]) $('#thumb-puzzle').style.backgroundImage = `url("${CFG.puzzleImages[0]}")`;
+  const vignette = (IMAGES.puzzleMini || CFG.puzzleImages)[0];   // vignette légère (600 px)
+  if (vignette) $('#thumb-puzzle').style.backgroundImage = `url("${vignette}")`;
   $('#n-roue').textContent = CFG.games.roue.segments.length;
   const mini = new Roue($('#miniRoue')); mini.setItems(CFG.games.roue.segments.map(s => s.label));
   if (SINGLE) {
