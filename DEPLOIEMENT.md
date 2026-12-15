@@ -1,19 +1,16 @@
-# Mise en ligne gratuite des Jeux Orange Mali (Cloudflare + Firebase)
+# Mise en ligne gratuite des Jeux Orange Mali (Firebase, offre Spark)
 
-**Adresse publique : https://dfacom.pages.dev**
+**Adresse publique : https://jeux-orange-mali.web.app**
 
-- Les pages, images et jeux sont servis par **Cloudflare Pages** : gratuit, **visiteurs illimités**.
-  Configuration : `wrangler.jsonc` (dossier publié : `dist/` ; `_headers` et `_redirects` générés par `build.js`).
-  Les anciens liens `/jeu-memoire`, `/jeu-puzzle`, `/jeu-roue` et les anciennes adresses `orangemali.pages.dev` et `jeux-orange-mali.jeux-orange-mali.workers.dev` redirigent vers les liens courts.
-- Les inscriptions / parties sont dans **Firebase Firestore** et la connexion admin dans **Firebase Auth**
-  (offre gratuite Spark, aucune carte bancaire).
-- L'ancienne adresse `https://jeux-orange-mali.web.app` reste active : ses pages de jeux redirigent vers Cloudflare
-  (`redirects` dans `firebase.json`), et `/admin` y fonctionne toujours.
-- Pour une nouvelle adresse (autre domaine) : changer `PUBLIC_URL` dans `build.js` et l'ajouter aux
-  « Domaines autorisés » de Firebase Authentication (console Firebase > Authentication > Paramètres).
+- Les pages, images et jeux sont servis par **Firebase Hosting** ; les inscriptions / parties sont dans
+  **Firestore** et la connexion admin dans **Firebase Auth** (offre gratuite Spark, aucune carte bancaire).
+- Les adresses Cloudflare en `.pages.dev` (dfacom, orangemali) ne sont **pas joignables en données mobiles** sur
+  certains réseaux au Mali : elles ne servent plus qu'à rediriger vers web.app.
+- Pour un nom de domaine à vous (ex. jeux-dfacom.com) : le brancher dans Firebase Hosting (console > Hosting >
+  Ajouter un domaine personnalisé), changer `PUBLIC_URL` dans `build.js`, l'ajouter aux « Domaines autorisés » de
+  Firebase Authentication et aux sites autorisés de la clé API (console Google Cloud > Identifiants).
 
-**Publier une modification :** `node build.js`, puis `npx wrangler pages deploy` (Cloudflare) et
-`firebase deploy --only hosting,firestore:rules` (règles + redirections).
+**Publier une modification :** `firebase deploy --only hosting,firestore:rules` (le site est reconstruit automatiquement).
 
 **Configuration Firebase :** elle est dans `firebase.config.json`, qui n'est **pas** envoyé sur GitHub.
 Sur un nouvel ordinateur : copiez `firebase.config.exemple.json` en `firebase.config.json` et remplissez-le
@@ -69,9 +66,9 @@ Un compte qui n'est pas dans `admins` ne voit rien, même connecté.
 ## Liens à publier sur Facebook (un par un)
 | Jeu | Lien |
 |---|---|
-| Memory Cards | `https://dfacom.pages.dev/memoire` |
-| Puzzle Image | `https://dfacom.pages.dev/puzzle` |
-| Roue des cadeaux | `https://dfacom.pages.dev/roue` |
+| Memory Cards | `https://jeux-orange-mali.web.app/memoire` |
+| Puzzle Image | `https://jeux-orange-mali.web.app/puzzle` |
+| Roue des cadeaux | `https://jeux-orange-mali.web.app/roue` |
 
 Lots et chances de la roue : `public/js/regles.js` (section `roue`). À fixer **avant** la publication du lien : les lots déjà obtenus sont recalculés à partir de cette liste.
 Tirage au sort : page `/admin`, onglet « Tirage au sort ».
@@ -81,9 +78,8 @@ Les joueurs ne voient que leur propre score. Le classement complet (nom, numéro
 date et heure) est sur `https://<votre-adresse>/admin`, triable par points, chrono ou date et heure.
 Le bouton **Exporter (Excel / CSV)** télécharge la liste complète des deux jeux.
 
-## Limites des offres gratuites
-Site (Cloudflare) : pas de limite de visiteurs pour les pages et images.
-Base (Firebase Spark), par jour : 50 000 lectures et 20 000 écritures Firestore.
+## Limites de l'offre gratuite (Spark)
+Par jour : 360 Mo de transfert Hosting (environ 1 500 à 2 500 visiteurs), 50 000 lectures et 20 000 écritures Firestore.
 Une participation coûte environ 4 écritures et 5 lectures : cela laisse de la marge pour plusieurs milliers
 de joueurs par jour. Chaque ouverture de la page admin lit toutes les parties : évitez de l'actualiser en boucle.
 Si une limite est atteinte, le service s'arrête jusqu'au lendemain (aucun frais n'est facturé).
@@ -102,7 +98,7 @@ git push
 ```
 
 ## Tester sur son ordinateur (sans rien envoyer en ligne)
-Double-cliquez **Lancer les jeux.bat** : le site s'ouvre sur `http://localhost:5000` (serveur local Cloudflare)
+Double-cliquez **Lancer les jeux.bat** (ou `npm run local`) : le site s'ouvre sur `http://localhost:5000`
 avec une base de test locale (émulateur Firebase). Les données de test sont gardées dans `emulator-data/`.
 Pour tester `/admin` en local : `http://localhost:4000` → **Authentication** (ajouter un utilisateur),
 puis **Firestore** (collection `admins`, document = son UID).

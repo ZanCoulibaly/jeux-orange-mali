@@ -1,8 +1,0 @@
-// Cloudflare Pages (site public https://dfacom.pages.dev).
-// Publier : node build.js puis npx wrangler pages deploy
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "dfacom",
-  "pages_build_output_dir": "dist",
-  "compatibility_date": "2026-12-08"
-}

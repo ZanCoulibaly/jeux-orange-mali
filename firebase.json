@@ -52,39 +52,19 @@
     ],
     "redirects": [
       {
-        "source": "/",
-        "destination": "https://dfacom.pages.dev/",
-        "type": 302
-      },
-      {
         "source": "/jeu-memoire",
-        "destination": "https://dfacom.pages.dev/memoire",
-        "type": 302
+        "destination": "/memoire",
+        "type": 301
       },
       {
         "source": "/jeu-puzzle",
-        "destination": "https://dfacom.pages.dev/puzzle",
-        "type": 302
+        "destination": "/puzzle",
+        "type": 301
       },
       {
         "source": "/jeu-roue",
-        "destination": "https://dfacom.pages.dev/roue",
-        "type": 302
-      },
-      {
-        "source": "/memoire",
-        "destination": "https://dfacom.pages.dev/memoire",
-        "type": 302
-      },
-      {
-        "source": "/puzzle",
-        "destination": "https://dfacom.pages.dev/puzzle",
-        "type": 302
-      },
-      {
-        "source": "/roue",
-        "destination": "https://dfacom.pages.dev/roue",
-        "type": 302
+        "destination": "/roue",
+        "type": 301
       }
     ]
   },

@@ -8,9 +8,10 @@ const path = require('path');
 const ROOT = __dirname, PUB = path.join(ROOT, 'public'), DIST = path.join(ROOT, 'dist');
 const DIRS = { memory: 'jeu de memoire card', puzzle: 'jeu Puzzle' };
 
-// Adresse publique du site (liens Facebook et aperçus) : SITE_URL, sinon l'adresse Cloudflare.
-// Le site est servi par Cloudflare (Cloudflare Pages : visiteurs illimités) ; Firebase garde la base et la connexion admin.
-const PUBLIC_URL = 'https://dfacom.pages.dev';
+// Adresse publique du site (liens Facebook et aperçus) : SITE_URL, sinon l'adresse Firebase Hosting.
+// Les adresses en .pages.dev (Cloudflare) sont introuvables sur certains réseaux mobiles au Mali : le site est servi
+// par Firebase Hosting (web.app), qui fonctionne en données mobiles.
+const PUBLIC_URL = 'https://jeux-orange-mali.web.app';
 function siteUrl() {
   return (process.env.SITE_URL || PUBLIC_URL).replace(/\/$/, '');
 }
